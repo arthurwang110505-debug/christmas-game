@@ -28,7 +28,7 @@ function PanelMessage({ error }: { error: string | null }) {
 }
 
 function SampleTag() {
-  return <span className="rounded-full bg-gold/25 px-2.5 py-1 text-[11px] font-semibold text-ink-2">範例</span>;
+  return <span className="rounded-md border border-gold/50 bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-[#7a5b16]">範例</span>;
 }
 
 /* =====================================================================
@@ -138,7 +138,7 @@ export function Stage1Panel() {
       </div>
       <PanelMessage error={uploadError ?? error} />
       {loading ? (
-        <p className="text-sm text-cream/60">載入中…</p>
+        <p className="text-sm text-ink-2">載入中…</p>
       ) : items.length === 0 ? (
         <p className="card-cream p-6 text-center text-sm text-ink-2">目前沒有照片。</p>
       ) : (
@@ -350,7 +350,7 @@ export function Stage2Panel() {
       <PanelMessage error={localError ?? error} />
 
       {loading ? (
-        <p className="text-sm text-cream/60">載入中…</p>
+        <p className="text-sm text-ink-2">載入中…</p>
       ) : items.length === 0 ? (
         <p className="card-cream p-6 text-center text-sm text-ink-2">題庫目前沒有題目。</p>
       ) : (
@@ -463,7 +463,7 @@ function PhotoCropper({
   };
 
   return (
-    <div className="flex justify-center rounded-2xl bg-[#08120f] p-3">
+    <div className="flex justify-center rounded-xl bg-night p-3">
       <div ref={boxRef} className="relative inline-block max-w-full overflow-hidden select-none">
         <img src={src} alt="要裁切的照片" draggable={false} className="block max-h-[52vh] w-auto max-w-full" />
         <div
@@ -504,7 +504,7 @@ function Stage3Card({
   const [answer, setAnswer] = useState(item.answer);
   return (
     <div className="card-cream p-3">
-      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-[#08120f]">
+      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-xl bg-night">
         <img src={item.imageUrl} alt="局部特寫" className="max-h-full max-w-full object-contain" />
         <span className="absolute top-2 left-2 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-night">
           {partLabel(item.part, item.partLabel)}
@@ -638,7 +638,7 @@ export function Stage3Panel() {
                     type="button"
                     onClick={() => changePart(option.value)}
                     className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                      part === option.value ? "bg-pine text-gold-2" : "bg-ink/5 text-ink-2 hover:bg-ink/10"
+                      part === option.value ? "bg-pine text-snow" : "bg-ink/5 text-ink-2 hover:bg-ink/10"
                     }`}
                   >
                     {option.label}
@@ -698,7 +698,7 @@ export function Stage3Panel() {
       <PanelMessage error={localError ?? error} />
 
       {loading ? (
-        <p className="text-sm text-cream/60">載入中…</p>
+        <p className="text-sm text-ink-2">載入中…</p>
       ) : items.length === 0 ? (
         <p className="card-cream p-6 text-center text-sm text-ink-2">目前沒有裁切照片。</p>
       ) : (
@@ -779,7 +779,7 @@ function Stage4Card({
                   key={d}
                   type="button"
                   onClick={() => setDifficulty(d)}
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${difficulty === d ? "bg-pine text-gold-2" : "bg-ink/5 text-ink-2"}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${difficulty === d ? "bg-pine text-snow" : "bg-ink/5 text-ink-2"}`}
                 >
                   {STAGE4_DIFFICULTY_META[d].label}
                 </button>
@@ -942,7 +942,7 @@ export function Stage4Panel() {
                 key={d}
                 type="button"
                 onClick={() => setDifficulty(d)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${difficulty === d ? "bg-pine text-gold-2" : "bg-ink/5 text-ink-2 hover:bg-ink/10"}`}
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${difficulty === d ? "bg-pine text-snow" : "bg-ink/5 text-ink-2 hover:bg-ink/10"}`}
               >
                 {STAGE4_DIFFICULTY_META[d].label}
               </button>
@@ -962,7 +962,7 @@ export function Stage4Panel() {
       <PanelMessage error={localError ?? error} />
 
       {loading ? (
-        <p className="text-sm text-cream/60">載入中…</p>
+        <p className="text-sm text-ink-2">載入中…</p>
       ) : items.length === 0 ? (
         <p className="card-cream p-6 text-center text-sm text-ink-2">題庫目前沒有歌曲。</p>
       ) : (

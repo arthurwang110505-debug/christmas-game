@@ -84,20 +84,20 @@ export default function SetupPage() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 pt-20 pb-16 sm:px-6">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
       <div className="mb-5">
-        <Link href="/" className="btn btn-ghost btn-sm">
+        <Link href="/" className="btn btn-outline btn-sm">
           <ArrowLeft className="h-4 w-4" /> 首頁
         </Link>
       </div>
 
       <form onSubmit={submit} className="card-cream p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pine text-gold-2">
-            <Users className="h-6 w-6" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-pine text-snow">
+            <Users className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="font-display text-2xl font-bold sm:text-3xl">建立隊伍</h1>
+            <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">建立隊伍</h1>
             <p className="text-sm text-ink-2">輸入隊伍名稱並選擇隊伍編號</p>
           </div>
         </div>
@@ -113,8 +113,8 @@ export default function SetupPage() {
                   setNumber(value);
                   setCustom("");
                 }}
-                className={`rounded-2xl py-3 font-display text-lg font-bold transition ${
-                  number === value ? "bg-pine text-gold-2 shadow-md" : "bg-ink/5 text-ink hover:bg-ink/10"
+                className={`rounded-lg py-3 font-display text-lg font-bold transition ${
+                  number === value ? "bg-pine text-snow" : "bg-ink/5 text-ink hover:bg-ink/10"
                 }`}
               >
                 {value}
@@ -152,23 +152,23 @@ export default function SetupPage() {
 
         {checking && <p className="mt-3 text-xs text-ink-2">檢查隊伍紀錄中…</p>}
         {!checking && existing && (
-          <p className="mt-3 rounded-xl bg-gold/20 px-3 py-2 text-sm leading-relaxed text-ink-2">
+          <p className="mt-3 rounded-lg border border-gold/45 bg-gold/15 px-3 py-2 text-sm leading-relaxed text-ink-2">
             第 {existing.team.number} 隊已經存在（{existing.team.name}），已通過{" "}
             {existing.stages.filter((s) => s.status === "passed").length} 關。繼續後會接續這份紀錄。
           </p>
         )}
         {error && <p className="mt-3 text-sm text-berry-2">{error}</p>}
 
-        <button type="submit" disabled={busy || checking} className="btn btn-primary mt-6 w-full py-4 text-base">
+        <button type="submit" disabled={busy || checking} className="btn btn-primary mt-6 w-full py-3.5 text-base">
           {busy ? "建立中…" : existing ? "接續紀錄並開始" : "建立隊伍並開始"}
           <ArrowRight className="h-5 w-5" />
         </button>
       </form>
 
       {last && !existing && (
-        <p className="mt-4 text-center text-sm text-cream/65">
+        <p className="mt-4 text-center text-sm text-ink-2">
           上次使用的是第 {last.number} 隊 {last.name}，
-          <Link href={`/team/${last.id}`} className="text-gold-2 underline underline-offset-4">
+          <Link href={`/team/${last.id}`} className="text-pine font-semibold underline underline-offset-4">
             直接繼續
           </Link>
           。

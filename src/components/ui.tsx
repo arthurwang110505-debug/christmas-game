@@ -33,6 +33,7 @@ import {
 export function StageIcon({ stage, className = "h-6 w-6" }: { stage: number; className?: string }) {
   if (stage === 1) return <PersonStanding className={className} />;
   if (stage === 2) return <Brush className={className} />;
+  if (stage === 4) return <Music className={className} />;
   return <ScanFace className={className} />;
 }
 
@@ -40,11 +41,11 @@ export function StatusChip({ status, dark = false }: { status: StageStatus; dark
   const meta = STATUS_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-        dark ? "bg-cream/10 text-cream" : meta.chipClass
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold ${
+        dark ? "border border-cream/25 bg-cream/10 text-cream" : meta.chipClass
       }`}
     >
-      <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dotClass}`} />
       {meta.label}
     </span>
   );
@@ -84,12 +85,12 @@ export function FullscreenPhoto({ src, alt }: { src: string; alt: string }) {
 
   return (
     <>
-      <div ref={stageRef} className="photo-stage group relative overflow-hidden rounded-2xl bg-[#08120f]">
+      <div ref={stageRef} className="photo-stage group relative overflow-hidden rounded-xl bg-[#0b130f]">
         <img src={src} alt={alt} draggable={false} className="mx-auto block max-h-[62vh] w-full object-contain" />
         <button
           type="button"
           onClick={open}
-          className="photo-fullscreen-btn absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-night/80 px-3 py-2 text-xs font-semibold text-cream backdrop-blur transition hover:bg-night"
+          className="photo-fullscreen-btn absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-night/85 px-2.5 py-1.5 text-xs font-semibold text-cream transition hover:bg-night"
         >
           <Maximize2 className="h-3.5 w-3.5" /> 全螢幕
         </button>
@@ -112,7 +113,7 @@ export function FullscreenPhoto({ src, alt }: { src: string; alt: string }) {
             <button
               type="button"
               onClick={() => setOverlay(false)}
-              className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:bg-white/25"
+              className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-md bg-white/15 px-3 py-2 text-sm font-semibold text-white hover:bg-white/25"
             >
               <X className="h-4 w-4" /> 關閉
             </button>
@@ -123,16 +124,16 @@ export function FullscreenPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  angle: (i / 26) * Math.PI * 2 + (i % 2) * 0.2,
-  dist: 130 + (i % 5) * 42,
-  color: ["#f0b955", "#c9353f", "#5fe0a0", "#6cc4ff", "#fdfbf7"][i % 5],
-  size: 8 + (i % 4) * 3,
+  angle: (i / 18) * Math.PI * 2 + (i % 2) * 0.25,
+  dist: 110 + (i % 5) * 36,
+  color: ["#c2424a", "#c99a33", "#2e7d54", "#21312a"][i % 4],
+  size: 7 + (i % 3) * 3,
   rot: (i * 47) % 360,
 }));
 
-/** 過關慶祝動畫 */
+/** 過關慶祝動畫（單次彩帶，不再無限循環） */
 export function Celebration({
   open,
   subtitle,
@@ -150,7 +151,7 @@ export function Celebration({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-night/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-night/60 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -171,31 +172,31 @@ export function Celebration({
                   initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
                   animate={{
                     x: Math.cos(piece.angle) * piece.dist,
-                    y: Math.sin(piece.angle) * piece.dist + 50,
+                    y: Math.sin(piece.angle) * piece.dist + 60,
                     opacity: 0,
-                    rotate: piece.rot + 360,
-                    scale: 0.6,
+                    rotate: piece.rot + 320,
+                    scale: 0.7,
                   }}
-                  transition={{ duration: 1.7, ease: "easeOut", repeat: Infinity, repeatDelay: 0.5 }}
+                  transition={{ duration: 1.4, ease: "easeOut" }}
                 />
               ))}
             </div>
             <motion.div
-              initial={{ scale: 0.6, rotate: -8, opacity: 0 }}
-              animate={{ scale: 1, rotate: -3, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 220, damping: 14 }}
-              className="relative mx-auto inline-flex flex-col items-center rounded-3xl border-4 border-gold bg-cream px-8 py-7 text-ink shadow-2xl"
+              initial={{ scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="relative mx-auto inline-flex flex-col items-center rounded-xl border-2 border-gold/70 bg-snow px-9 py-7 text-ink shadow-[0_16px_40px_-18px_rgba(18,39,31,0.5)]"
             >
-              <span className="text-xs font-bold tracking-[0.3em] text-berry">STAGE CLEAR</span>
-              <span className="mt-1 font-display text-5xl font-bold text-pine">通過！</span>
+              <span className="text-[11px] font-bold tracking-[0.28em] text-berry">STAGE CLEAR</span>
+              <span className="mt-1.5 font-display text-4xl font-bold text-pine">通過</span>
               <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
             </motion.div>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href={nextHref} className="btn btn-gold">
                 {nextLabel}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <button type="button" onClick={onClose} className="btn btn-ghost">
+              <button type="button" onClick={onClose} className="btn btn-ghost bg-snow">
                 留在本關
               </button>
             </div>
@@ -248,7 +249,7 @@ export function PasscodeModal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-night/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-night/60 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -257,17 +258,17 @@ export function PasscodeModal({
           <motion.form
             onSubmit={submit}
             onClick={(e) => e.stopPropagation()}
-            initial={{ scale: 0.94, y: 12, opacity: 0 }}
-            animate={{ scale: 1, y: 0, opacity: 1 }}
-            exit={{ scale: 0.96, opacity: 0 }}
+            initial={{ scale: 0.96, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.97, opacity: 0 }}
             className="card-cream w-full max-w-sm p-6"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-berry/10 text-berry">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-berry/10 text-berry">
                 <KeyRound className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="font-display text-xl font-bold">關主驗證</h3>
+                <h3 className="font-display text-xl font-bold text-ink">關主驗證</h3>
                 <p className="text-xs text-ink-2">輸入管理員通行碼以解鎖</p>
               </div>
             </div>
@@ -283,7 +284,7 @@ export function PasscodeModal({
             />
             {error && <p className="mt-3 text-sm text-berry-2">{error}</p>}
             {defaultHint && (
-              <p className="mt-3 rounded-xl bg-gold/20 px-3 py-2 text-xs leading-relaxed text-ink-2">
+              <p className="mt-3 rounded-lg border border-gold/45 bg-gold/15 px-3 py-2 text-xs leading-relaxed text-ink-2">
                 尚未設定 ADMIN_PASSCODE 環境變數，目前使用預設通行碼 <b>1225</b>。正式活動前請先設定。
               </p>
             )}
@@ -314,6 +315,7 @@ interface StageMasterPanelProps {
 /**
  * 關主控制台：通過／重新挑戰與答案揭曉。
  * 預設鎖定，需輸入管理員通行碼才能操作；答案只會在解鎖後從伺服器取得。
+ * 深色面板：與一般玩家介面區隔，代表僅限關主操作。
  */
 export function StageMasterPanel({
   teamId,
@@ -375,9 +377,9 @@ export function StageMasterPanel({
 
   if (!unlocked) {
     return (
-      <div className="rounded-3xl border border-gold/35 bg-pine/70 p-5 text-cream">
+      <div className="rounded-xl bg-night p-5 text-cream">
         <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold/15 text-gold-2">
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-gold-2">
             <Lock className="h-5 w-5" />
           </span>
           <div>
@@ -406,10 +408,10 @@ export function StageMasterPanel({
   }
 
   return (
-    <div className="rounded-3xl border border-gold/40 bg-pine/80 p-5 text-cream shadow-xl">
+    <div className="rounded-xl bg-night p-5 text-cream">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-gold-2">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
@@ -423,16 +425,16 @@ export function StageMasterPanel({
             setUnlocked(false);
             setRevealed(false);
           }}
-          className="btn btn-ghost btn-sm"
+          className="btn btn-ghost btn-sm text-cream"
         >
           <Lock className="h-3.5 w-3.5" /> 鎖定
         </button>
       </div>
 
-      {note && <p className="mt-3 rounded-xl bg-cream/10 px-3 py-2 text-sm text-cream/90">{note}</p>}
+      {note && <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-sm text-cream/90">{note}</p>}
 
       {stage > 1 && (
-        <div className="mt-4 rounded-2xl bg-night/50 p-4">
+        <div className="mt-4 rounded-lg bg-white/5 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold tracking-wider text-cream/65">目前題目</span>
             <button
@@ -461,7 +463,7 @@ export function StageMasterPanel({
                 <p className="mt-1 text-sm text-cream/70">— {info.itemSubtitle}</p>
               )}
               {info.fullImageUrl && (
-                <img src={info.fullImageUrl} alt="完整照片" className="mt-2 max-h-56 w-full rounded-xl object-contain" />
+                <img src={info.fullImageUrl} alt="完整照片" className="mt-2 max-h-56 w-full rounded-lg object-contain" />
               )}
             </div>
           ) : (
@@ -485,7 +487,7 @@ export function StageMasterPanel({
           type="button"
           onClick={() => judge("retry")}
           disabled={!hasItem || stageState.status === "pending" || busy !== null}
-          className="btn btn-ghost"
+          className="btn btn-ghost text-cream"
         >
           <RotateCcw className="h-4 w-4" /> 重新挑戰
         </button>

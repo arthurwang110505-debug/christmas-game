@@ -54,10 +54,10 @@ export const STAGES: StageMeta[] = [
 ];
 
 export const STATUS_META: Record<StageStatus, { label: string; chipClass: string; dotClass: string }> = {
-  pending: { label: "尚未開始", chipClass: "bg-ink/8 text-ink-2", dotClass: "bg-ink/30" },
-  in_progress: { label: "挑戰中", chipClass: "bg-gold/30 text-ink", dotClass: "bg-gold" },
-  retry: { label: "重新挑戰", chipClass: "bg-berry/15 text-berry-2", dotClass: "bg-berry" },
-  passed: { label: "已通過", chipClass: "bg-[#2f9e6e]/15 text-[#1f7a53]", dotClass: "bg-[#2f9e6e]" },
+  pending: { label: "尚未開始", chipClass: "border border-ink/20 bg-ink/5 text-ink-2", dotClass: "bg-ink/40" },
+  in_progress: { label: "挑戰中", chipClass: "border border-gold/50 bg-gold/15 text-[#7a5b16]", dotClass: "bg-gold" },
+  retry: { label: "重新挑戰", chipClass: "border border-berry/35 bg-berry/10 text-berry-2", dotClass: "bg-berry" },
+  passed: { label: "已通過", chipClass: "border border-holly/40 bg-holly/10 text-[#1f6b4a]", dotClass: "bg-holly" },
 };
 
 export const PART_OPTIONS: { value: PhotoPart; label: string }[] = [
@@ -214,9 +214,9 @@ export interface Stage3Photo {
 export type Stage4Difficulty = 1 | 2 | 3;
 
 export const STAGE4_DIFFICULTY_META: Record<Stage4Difficulty, { label: string; chip: string }> = {
-  1: { label: "簡單", chip: "bg-holly/25 text-[#1f7a53]" },
-  2: { label: "普通", chip: "bg-gold/25 text-gold-2" },
-  3: { label: "困難", chip: "bg-berry/25 text-[#ffb3b3]" },
+  1: { label: "簡單", chip: "border border-holly/40 bg-holly/10 text-[#1f6b4a]" },
+  2: { label: "普通", chip: "border border-gold/50 bg-gold/15 text-[#7a5b16]" },
+  3: { label: "困難", chip: "border border-berry/35 bg-berry/10 text-berry-2" },
 };
 
 export interface Stage4Song {

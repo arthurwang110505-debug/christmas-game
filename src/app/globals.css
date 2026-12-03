@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", "Noto Serif TC", "Songti TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
+  --font-display: "Noto Serif TC", "Songti TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
   --font-sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
 
-  --color-night: #0b1a16;
-  --color-night-2: #10261f;
-  --color-pine: #14372e;
-  --color-pine-2: #1d4d40;
-  --color-cream: #f8f1e3;
+  --color-paper: #f7f2e7;
+  --color-paper-2: #efe8d8;
+  --color-line: #e2d9c4;
+  --color-night: #12271f;
+  --color-pine: #1d5a44;
+  --color-pine-2: #164a38;
+  --color-cream: #f3ecdd;
   --color-cream-2: #efe3cb;
-  --color-snow: #fdfbf7;
-  --color-gold: #f0b955;
-  --color-gold-2: #ffd98a;
-  --color-berry: #c9353f;
-  --color-berry-2: #a8262f;
-  --color-ink: #1c2b26;
-  --color-ink-2: #4a5d56;
-  --color-holly: #2f9e6e;
+  --color-snow: #fffdf8;
+  --color-gold: #c99a33;
+  --color-gold-2: #e8cd93;
+  --color-berry: #c2424a;
+  --color-berry-2: #a13440;
+  --color-ink: #21312a;
+  --color-ink-2: #5f6f65;
+  --color-holly: #2e7d54;
 }
 
 @layer base {
@@ -26,72 +28,29 @@
   }
 
   body {
-    background-color: var(--color-night);
-    background-image:
-      radial-gradient(1100px 620px at 50% -8%, rgba(240, 185, 85, 0.17), transparent 62%),
-      radial-gradient(900px 560px at 100% 100%, rgba(201, 53, 63, 0.15), transparent 60%),
-      radial-gradient(800px 520px at 0% 85%, rgba(47, 158, 110, 0.12), transparent 60%),
-      linear-gradient(180deg, #0e231c 0%, #0b1a16 55%, #07120f 100%);
-    background-attachment: fixed;
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   button {
     cursor: pointer;
   }
-}
 
-@keyframes cpc-twinkle {
-  0% {
-    opacity: 0.45;
-    filter: brightness(0.8);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1.25);
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
   }
 }
 
-@keyframes cpc-sway {
-  0%,
-  100% {
-    transform: rotate(-1.2deg);
-  }
-  50% {
-    transform: rotate(1.2deg);
-  }
-}
-
-@keyframes cpc-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-.bulb {
-  animation: cpc-twinkle 2.4s ease-in-out infinite alternate;
-}
-
-.tree-sway {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: cpc-sway 6s ease-in-out infinite;
-}
-
-.float-slow {
-  animation: cpc-float 7s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bulb,
-  .tree-sway,
-  .float-slow,
-  .tree-sway circle {
-    animation: none !important;
-  }
+/* 頁面頂端的三色細條，像戲票或獎狀的邊 */
+.top-stripe {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--color-pine) 0 34%,
+    var(--color-gold) 34% 67%,
+    var(--color-berry) 67% 100%
+  );
 }
 
 /* 全螢幕檢視照片 */
@@ -102,7 +61,7 @@
   width: 100vw;
   height: 100vh;
   padding: 1rem;
-  background: #050908;
+  background: #0b130f;
 }
 
 .photo-stage:fullscreen img {
@@ -122,32 +81,33 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.75rem 1.25rem;
-    font-size: 0.925rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 0.65rem 1.15rem;
+    font-size: 0.9rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     white-space: nowrap;
     transition:
-      transform 0.15s ease,
-      background-color 0.2s ease,
-      box-shadow 0.2s ease,
-      opacity 0.2s ease;
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
   }
 
   .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 
   .btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: translateY(1px);
   }
 
   .btn-primary {
     background: var(--color-berry);
-    color: var(--color-snow);
-    box-shadow: 0 12px 30px -12px rgba(201, 53, 63, 0.9);
+    border-color: var(--color-berry-2);
+    color: #fff;
   }
 
   .btn-primary:hover:not(:disabled) {
@@ -156,35 +116,36 @@
 
   .btn-gold {
     background: var(--color-gold);
-    color: var(--color-night);
-    box-shadow: 0 12px 30px -12px rgba(240, 185, 85, 0.7);
+    border-color: #a87f27;
+    color: #221a08;
   }
 
   .btn-gold:hover:not(:disabled) {
-    background: var(--color-gold-2);
+    background: #ba8e2c;
   }
 
   .btn-success {
     background: var(--color-holly);
-    color: #ffffff;
-    box-shadow: 0 12px 30px -12px rgba(47, 158, 110, 0.8);
+    border-color: #266a47;
+    color: #fff;
   }
 
   .btn-success:hover:not(:disabled) {
-    background: #27875c;
+    background: #266a47;
   }
 
   .btn-dark {
     background: var(--color-ink);
+    border-color: #16211c;
     color: var(--color-cream);
   }
 
   .btn-dark:hover:not(:disabled) {
-    background: #24382f;
+    background: #33443c;
   }
 
   .btn-outline {
-    border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+    border-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
     color: var(--color-ink);
     background: transparent;
   }
@@ -193,55 +154,57 @@
     background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   }
 
+  /* 半透明中性按鈕：用 currentColor 調色，淺色與深色底都能用 */
   .btn-ghost {
-    border: 1px solid color-mix(in srgb, var(--color-cream) 28%, transparent);
-    color: var(--color-cream);
-    background: color-mix(in srgb, var(--color-cream) 4%, transparent);
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+    color: inherit;
+    background: color-mix(in srgb, currentColor 7%, transparent);
   }
 
   .btn-ghost:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-cream) 12%, transparent);
+    background: color-mix(in srgb, currentColor 14%, transparent);
   }
 
   .btn-sm {
-    padding: 0.45rem 0.85rem;
+    padding: 0.4rem 0.75rem;
     font-size: 0.8rem;
   }
 
+  /* 主要內容卡：白紙卡 */
   .card-cream {
-    background: linear-gradient(180deg, var(--color-snow), var(--color-cream));
+    background: var(--color-snow);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
     color: var(--color-ink);
-    border-radius: 1.75rem;
-    box-shadow:
-      0 30px 70px -30px rgba(0, 0, 0, 0.75),
-      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: 0 1px 2px rgba(31, 45, 39, 0.06);
   }
 
+  /* 次要面板：微微染色 */
   .card-glass {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 1.75rem;
-    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--color-paper-2) 72%, #ffffff);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    color: var(--color-ink);
   }
 
   .input {
     width: 100%;
-    border-radius: 1rem;
-    border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
     background: #ffffff;
     color: var(--color-ink);
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 0.9rem;
     font-size: 1rem;
     outline: none;
   }
 
   .input:focus {
-    border-color: var(--color-berry);
-    box-shadow: 0 0 0 3px rgba(201, 53, 63, 0.15);
+    border-color: var(--color-pine);
+    box-shadow: 0 0 0 3px rgba(29, 90, 68, 0.14);
   }
 
   .input-sm {
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.7rem;
     font-size: 0.875rem;
   }
 }

@@ -50,11 +50,11 @@ export function AdminLogin({
     <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 pt-24 pb-16">
       <form onSubmit={submit} className="card-cream w-full p-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pine text-gold-2">
-            <ShieldCheck className="h-6 w-6" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-pine text-snow">
+            <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="font-display text-2xl font-bold">管理員登入</h1>
+            <h1 className="font-display text-2xl font-bold text-ink">管理員登入</h1>
             <p className="text-xs text-ink-2">管理題庫、查看各組進度與手動判定</p>
           </div>
         </div>
@@ -73,7 +73,7 @@ export function AdminLogin({
         />
         {error && <p className="mt-3 text-sm text-berry-2">{error}</p>}
         {defaultPasscode && (
-          <p className="mt-3 rounded-xl bg-gold/20 px-3 py-2 text-xs leading-relaxed text-ink-2">
+          <p className="mt-3 rounded-lg border border-gold/45 bg-gold/15 px-3 py-2 text-xs leading-relaxed text-ink-2">
             尚未設定 ADMIN_PASSCODE 環境變數，目前使用預設通行碼 <b>1225</b>。正式活動前請先設定。
           </p>
         )}
@@ -123,7 +123,7 @@ function TeamsPanel({
     }
   };
 
-  if (!overview) return <p className="text-sm text-cream/60">載入中…</p>;
+  if (!overview) return <p className="text-sm text-ink-2">載入中…</p>;
   if (overview.teams.length === 0) {
     return (
       <div className="card-cream p-8 text-center">
@@ -137,7 +137,7 @@ function TeamsPanel({
   return (
     <div className="space-y-4">
       {error && (
-        <p className="rounded-2xl border border-berry/40 bg-berry/15 px-4 py-3 text-sm text-cream">{error}</p>
+        <p className="rounded-lg border border-berry/35 bg-berry/10 px-4 py-3 text-sm text-berry-2">{error}</p>
       )}
       {overview.teams.map((team) => {
         const passed = team.stages.filter((s) => s.status === "passed").length;
@@ -146,11 +146,11 @@ function TeamsPanel({
           <article key={team.id} className="card-cream p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-pine font-display text-lg font-bold text-gold-2">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-pine font-display text-lg font-bold text-snow">
                   {team.number}
                 </span>
                 <div>
-                  <h3 className="font-display text-xl font-bold">{team.name}</h3>
+                  <h3 className="font-display text-xl font-bold text-ink">{team.name}</h3>
                   <p className="text-xs text-ink-2">
                     第 {team.number} 隊 · 已完成 {passed} / {STAGES.length} 關
                   </p>
@@ -180,7 +180,7 @@ function TeamsPanel({
               {team.stages.map((stage) => {
                 const meta = STAGES.find((m) => m.number === stage.stage)!;
                 return (
-                  <div key={stage.stage} className="rounded-2xl border border-ink/10 bg-white/70 p-4">
+                  <div key={stage.stage} className="rounded-lg border border-ink/10 bg-white p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-ink-2">
                         <StageIcon stage={stage.stage} className="h-4 w-4 text-berry" /> STAGE {meta.code}
@@ -295,19 +295,19 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-20 pb-16 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-night shadow-lg">
-            <ShieldCheck className="h-6 w-6" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-pine text-snow">
+            <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-xs font-bold tracking-[0.25em] text-gold-2">ADMIN</p>
-            <h1 className="font-display text-2xl font-bold text-snow sm:text-3xl">闖關管理後台</h1>
+            <p className="text-xs font-bold tracking-[0.2em] text-[#8a6a25]">ADMIN</p>
+            <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">闖關管理後台</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => void refresh()} className="btn btn-ghost btn-sm">
+          <button type="button" onClick={() => void refresh()} className="btn btn-outline btn-sm">
             <RefreshCw className="h-3.5 w-3.5" /> 重新整理
           </button>
-          <button type="button" onClick={onLogout} className="btn btn-ghost btn-sm">
+          <button type="button" onClick={onLogout} className="btn btn-outline btn-sm">
             <LogOut className="h-3.5 w-3.5" /> 登出
           </button>
         </div>
@@ -320,17 +320,17 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
           { label: "已通過關卡", value: overview ? overview.teams.reduce((sum, t) => sum + t.stages.filter((s) => s.status === "passed").length, 0) : 0 },
           { label: "題庫內容", value: overview ? overview.counts.stage1 + overview.counts.stage2 + overview.counts.stage3 + overview.counts.stage4 : 0 },
         ].map((stat) => (
-          <div key={stat.label} className="card-glass px-4 py-3 text-cream">
-            <p className="text-xs text-cream/60">{stat.label}</p>
-            <p className="mt-1 font-display text-2xl font-bold text-gold-2">{stat.value}</p>
+          <div key={stat.label} className="card-glass px-4 py-3">
+            <p className="text-xs text-ink-2">{stat.label}</p>
+            <p className="mt-1 font-display text-2xl font-bold text-ink">{stat.value}</p>
           </div>
         ))}
       </section>
 
       {sampleTotal > 0 ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-cream">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/50 bg-gold/15 px-4 py-3 text-sm text-ink">
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-2" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#8a6a25]" />
             <span>
               題庫中目前有 <b>{sampleTotal}</b> 筆範例內容（AI 生成的虛構人物照片與示範題目）。正式活動前請刪除並換上自己的內容。
             </span>
@@ -340,9 +340,9 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
           </button>
         </div>
       ) : (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cream/15 bg-cream/5 px-4 py-3 text-sm text-cream/75">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ink/15 bg-paper-2 px-4 py-3 text-sm text-ink-2">
           <span>題庫目前沒有範例內容。想先體驗流程，可以載入範例照片與題目。</span>
-          <button type="button" onClick={loadSamples} disabled={sampleBusy} className="btn btn-ghost btn-sm">
+          <button type="button" onClick={loadSamples} disabled={sampleBusy} className="btn btn-outline btn-sm">
             載入範例內容
           </button>
         </div>
@@ -354,13 +354,21 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-              tab === item.id ? "bg-gold text-night shadow-lg" : "bg-cream/10 text-cream/75 hover:bg-cream/15"
+            className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold transition ${
+              tab === item.id
+                ? "border-pine-2 bg-pine text-snow"
+                : "border-ink/15 bg-white/60 text-ink-2 hover:bg-white"
             }`}
           >
             {item.icon}
             {item.label}
-            <span className="rounded-full bg-black/15 px-2 py-0.5 text-xs">{item.count}</span>
+            <span
+              className={`rounded px-1.5 py-0.5 text-xs ${
+                tab === item.id ? "bg-white/20" : "bg-ink/10"
+              }`}
+            >
+              {item.count}
+            </span>
           </button>
         ))}
       </nav>

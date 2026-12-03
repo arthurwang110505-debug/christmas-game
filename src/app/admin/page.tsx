@@ -29,8 +29,8 @@ export default function AdminPage() {
 
   if (!session) {
     return (
-      <div className="flex flex-1 items-center justify-center pt-24">
-        <p className="animate-pulse text-sm tracking-widest text-cream/60">載入中…</p>
+      <div className="flex flex-1 items-center justify-center pt-16">
+        <p className="animate-pulse text-sm tracking-widest text-ink-2">載入中…</p>
       </div>
     );
   }

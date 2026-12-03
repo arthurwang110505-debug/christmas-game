@@ -46,12 +46,12 @@ const ERROR_TEXT = "text-[#ffb3b3]";
 function StepsCard({ stage }: { stage: StageNumber }) {
   const meta = STAGES.find((m) => m.number === stage)!;
   return (
-    <div className="card-glass p-5 text-cream">
-      <h2 className="font-display text-lg font-semibold text-gold-2">玩法</h2>
+    <div className="card-glass p-5">
+      <h2 className="font-display text-lg font-semibold text-ink">玩法</h2>
       <ol className="mt-3 space-y-2.5">
         {meta.steps.map((step, index) => (
-          <li key={index} className="flex gap-3 text-sm leading-relaxed text-cream/85">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold/20 text-xs font-bold text-gold-2">
+          <li key={index} className="flex gap-3 text-sm leading-relaxed text-ink-2">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-white text-xs font-bold text-ink-2">
               {index + 1}
             </span>
             <span>{step}</span>
@@ -76,7 +76,7 @@ function EmptyBank({
   removed: boolean;
 }) {
   return (
-    <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-ink/15 px-6 py-12 text-center">
+    <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-ink/15 px-6 py-12 text-center">
       {bankSize === 0 ? (
         <>
           <ImagePlus className="h-10 w-10 text-ink/30" />
@@ -130,7 +130,7 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="font-display text-lg font-semibold">{item.label || "動作參考照片"}</p>
               {item.isSample && (
-                <span className="rounded-full bg-gold/25 px-2.5 py-1 text-xs font-semibold text-ink-2">範例照片</span>
+                <span className="rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1 text-xs font-semibold text-[#7a5b16]">範例照片</span>
               )}
             </div>
           </>
@@ -147,7 +147,7 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
 
       <aside className="space-y-5">
         <StepsCard stage={1} />
-        <div className="card-glass p-5 text-cream">
+        <div className="card-glass p-5">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -157,7 +157,7 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
             >
               <Shuffle className="h-4 w-4" /> {busy ? "抽取中…" : item ? "重新抽取" : "隨機抽取照片"}
             </button>
-            <span className="text-xs text-cream/60">題庫共 {stage.bankSize} 張</span>
+            <span className="text-xs text-ink-2">題庫共 {stage.bankSize} 張</span>
           </div>
           {error && <p className={`mt-3 text-sm ${ERROR_TEXT}`}>{error}</p>}
         </div>
@@ -290,7 +290,7 @@ function DrawingBoard({ disabled, resetKey }: { disabled: boolean; resetKey: num
         onPointerMove={move}
         onPointerUp={end}
         onPointerCancel={end}
-        className={`block aspect-[4/3] w-full touch-none rounded-2xl bg-white shadow-xl ring-1 ring-black/10 ${
+        className={`block aspect-[4/3] w-full touch-none rounded-xl bg-white shadow-xl ring-1 ring-black/10 ${
           disabled ? "cursor-not-allowed opacity-60" : "cursor-crosshair"
         }`}
       />
@@ -459,7 +459,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                   </button>
                 </div>
                 <div
-                  className={`mt-1 font-display text-4xl font-bold tabular-nums sm:text-5xl ${
+                  className={`mt-1 text-4xl font-bold tabular-nums sm:text-5xl ${
                     expired ? "text-berry" : "text-ink"
                   }`}
                 >
@@ -467,7 +467,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-berry to-gold transition-[width] duration-200"
+                    className="h-full rounded-full bg-berry transition-[width] duration-200"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -520,7 +520,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-2 sm:tracking-[0.15em]">
                   <EyeOff className="h-4 w-4 text-berry" /> 題目（僅畫手可看）
                 </span>
-                <div className="mt-2 flex min-h-[72px] items-center justify-center rounded-2xl border border-dashed border-ink/20 bg-white/70 px-3 py-2 text-center sm:min-h-[84px]">
+                <div className="mt-2 flex min-h-[72px] items-center justify-center rounded-xl border border-dashed border-ink/20 bg-white/70 px-3 py-2 text-center sm:min-h-[84px]">
                   {revealing && word ? (
                     <span className="font-display text-2xl font-bold text-berry sm:text-4xl">{word}</span>
                   ) : (
@@ -549,9 +549,9 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-2xl bg-night/70 backdrop-blur-sm"
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-night/70 backdrop-blur-sm"
                   >
-                    <span className="font-display text-5xl font-bold text-gold-2">時間到！</span>
+                    <span className="font-display text-5xl font-bold text-gold-2">時間到</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -612,22 +612,24 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
-      <section className="rounded-3xl border border-gold/30 bg-[#08120f] p-3 shadow-2xl sm:p-5">
+      <section className="rounded-xl border border-ink/20 bg-night p-3 sm:p-5">
         {item ? (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold-2">
+              <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">
                 <ScanFace className="h-4 w-4" /> 特寫部位：{partLabel(item.part, item.partLabel)}
               </span>
               {item.isSample && (
-                <span className="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-cream/70">範例照片</span>
+                <span className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream/80">
+                  範例照片
+                </span>
               )}
             </div>
             <FullscreenPhoto src={item.imageUrl} alt="局部特寫照片" />
             <p className="mt-3 text-center text-xs text-cream/55">猜猜看，這是哪一位同學？</p>
           </>
         ) : (
-          <div className="rounded-2xl bg-cream">
+          <div className="rounded-lg bg-white">
             <EmptyBank
               bankSize={stage.bankSize}
               busy={busy}
@@ -641,8 +643,8 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
 
       <aside className="space-y-5">
         <StepsCard stage={3} />
-        <div className="card-glass p-5 text-cream">
-          <label htmlFor="stage3-guess" className="block text-sm font-semibold text-gold-2">
+        <div className="card-glass p-5">
+          <label htmlFor="stage3-guess" className="block text-sm font-semibold text-ink">
             組員的回答（可選）
           </label>
           <input
@@ -651,7 +653,7 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
             onChange={(e) => setGuess(e.target.value)}
             maxLength={30}
             placeholder="輸入你們猜的名字"
-            className="mt-2 w-full rounded-2xl border border-cream/20 bg-white/10 px-4 py-3 text-base text-cream placeholder:text-cream/40 outline-none focus:border-gold"
+            className="input mt-2"
           />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button
@@ -662,7 +664,7 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
             >
               <Shuffle className="h-4 w-4" /> {busy ? "抽取中…" : item ? "重新抽題" : "隨機抽取照片"}
             </button>
-            <span className="text-xs text-cream/60">題庫共 {stage.bankSize} 張</span>
+            <span className="text-xs text-ink-2">題庫共 {stage.bankSize} 張</span>
           </div>
           {error && <p className={`mt-3 text-sm ${ERROR_TEXT}`}>{error}</p>}
         </div>
@@ -712,30 +714,32 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
-      <section className="rounded-3xl border border-gold/30 bg-[#08120f] p-3 shadow-2xl sm:p-5">
+      <section className="rounded-xl border border-ink/20 bg-night p-3 sm:p-5">
         {item ? (
           <>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold-2">
+              <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">
                 <Mic2 className="h-4 w-4" /> 猜歌大賽
               </span>
               {item.isSample && (
-                <span className="rounded-full bg-cream/10 px-3 py-1 text-xs font-semibold text-cream/70">範例歌曲</span>
+                <span className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream/80">
+                  範例歌曲
+                </span>
               )}
             </div>
             <div className="flex min-h-[280px] flex-col items-center justify-center gap-6 px-4 py-8 text-center">
               <div className="select-none text-7xl sm:text-8xl">{item.emoji}</div>
               <div>
                 <p className="text-xs font-semibold tracking-[0.2em] text-cream/55">歌詞提示</p>
-                <p className="mt-2 font-display text-xl italic leading-relaxed text-cream/90 sm:text-2xl">
-                  “{item.lyric}”
+                <p className="mt-2 font-display text-xl leading-relaxed text-cream/90 sm:text-2xl">
+                  「{item.lyric}」
                 </p>
               </div>
-              <p className="text-sm text-cream/55">全組一起討論，猜猜這是什麼歌！</p>
+              <p className="text-sm text-cream/55">全組一起討論，猜出這是哪一首歌。</p>
             </div>
           </>
         ) : (
-          <div className="rounded-2xl bg-cream">
+          <div className="rounded-lg bg-white">
             <EmptyBank
               bankSize={stage.bankSize}
               busy={busy}
@@ -749,7 +753,7 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
 
       <aside className="space-y-5">
         <StepsCard stage={4} />
-        <div className="card-glass p-5 text-cream">
+        <div className="card-glass p-5">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -759,7 +763,7 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
             >
               <Shuffle className="h-4 w-4" /> {busy ? "抽取中…" : item ? "重新抽題" : "隨機抽取歌曲"}
             </button>
-            <span className="text-xs text-cream/60">題庫共 {stage.bankSize} 首</span>
+            <span className="text-xs text-ink-2">題庫共 {stage.bankSize} 首</span>
           </div>
           {error && <p className={`mt-3 text-sm ${ERROR_TEXT}`}>{error}</p>}
         </div>
