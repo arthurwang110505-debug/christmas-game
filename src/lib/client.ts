@@ -1,0 +1,156 @@
+/**
+ * 瀏覽器端共用函式：API 呼叫、本機紀錄、圖片處理、音效。
+ * 僅供 Client Component 使用。
+ */
+
+export async function apiRequest<T>(
+  url: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  const hasBody = options.body !== undefined;
+  const res = await fetch(url, {
+    method: options.method ?? "GET",
+    headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+    body: hasBody ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = data && typeof data.error === "string" ? data.error : "操作失敗，請稍後再試";
+    throw new Error(message);
+  }
+  return data as T;
+}
+
+/* ---------- 記住上次使用的隊伍（重新整理或回到首頁時可以接續） ---------- */
+
+const TEAM_KEY = "cpc:last-team";
+
+export interface StoredTeam {
+  id: number;
+  number: number;
+  name: string;
+}
+
+export function rememberTeam(team: StoredTeam) {
+  try {
+    localStorage.setItem(TEAM_KEY, JSON.stringify(team));
+  } catch {
+    // 無痕模式等情況下無法寫入，忽略即可
+  }
+}
+
+export function recallTeam(): StoredTeam | null {
+  try {
+    const raw = localStorage.getItem(TEAM_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<StoredTeam>;
+    if (typeof value.id === "number" && typeof value.number === "number" && typeof value.name === "string") {
+      return { id: value.id, number: value.number, name: value.name };
+    }
+  } catch {
+    // 資料損毀時忽略
+  }
+  return null;
+}
+
+/* ---------- 小工具 ---------- */
+
+export function formatDuration(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+}
+
+/** 時間到的提示音（Web Audio，不需要音檔） */
+export function playTimeUp() {
+  try {
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    [0, 0.28, 0.56].forEach((offset, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + offset;
+      osc.type = "sine";
+      osc.frequency.value = index === 2 ? 660 : 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.22, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+    setTimeout(() => void ctx.close(), 1500);
+  } catch {
+    // 瀏覽器不支援或未允許播放聲音時忽略
+  }
+}
+
+/* ---------- 圖片處理（全部在瀏覽器完成，輸出 JPEG，不含 EXIF） ---------- */
+
+export interface CropRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export async function fileToImage(file: File): Promise<HTMLImageElement> {
+  if (!file.type.startsWith("image/")) throw new Error("請選擇圖片檔");
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("無法讀取這個圖片格式，請改用 JPG 或 PNG"));
+      img.src = url;
+    });
+    return img;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+}
+
+function makeCanvas(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("瀏覽器不支援圖片處理");
+  ctx.imageSmoothingQuality = "high";
+  return { canvas, ctx };
+}
+
+/** 等比例縮小到指定邊長內 */
+export function resizeToDataUrl(img: HTMLImageElement, maxDim = 1280, quality = 0.82): string {
+  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  const { canvas, ctx } = makeCanvas(img.naturalWidth * scale, img.naturalHeight * scale);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+/** 依裁切框（0～1 的相對座標）裁切出局部特寫 */
+export function cropToDataUrl(
+  img: HTMLImageElement,
+  rect: CropRect,
+  maxDim = 720,
+  quality = 0.88,
+): string {
+  const sx = Math.round(rect.x * img.naturalWidth);
+  const sy = Math.round(rect.y * img.naturalHeight);
+  const sw = Math.max(1, Math.round(rect.w * img.naturalWidth));
+  const sh = Math.max(1, Math.round(rect.h * img.naturalHeight));
+  const scale = Math.min(1, maxDim / Math.max(sw, sh));
+  const { canvas, ctx } = makeCanvas(sw * scale, sh * scale);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}

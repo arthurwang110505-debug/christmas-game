@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Noto Serif TC", "Songti TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
+  --font-sans: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+
+  --color-paper: #f7f2e7;
+  --color-paper-2: #efe8d8;
+  --color-line: #e2d9c4;
+  --color-night: #12271f;
+  --color-pine: #1d5a44;
+  --color-pine-2: #164a38;
+  --color-cream: #f3ecdd;
+  --color-cream-2: #efe3cb;
+  --color-snow: #fffdf8;
+  --color-gold: #c99a33;
+  --color-gold-2: #e8cd93;
+  --color-berry: #c2424a;
+  --color-berry-2: #a13440;
+  --color-ink: #21312a;
+  --color-ink-2: #5f6f65;
+  --color-holly: #2e7d54;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+}
+
+/* 頁面頂端的三色細條，像戲票或獎狀的邊 */
+.top-stripe {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--color-pine) 0 34%,
+    var(--color-gold) 34% 67%,
+    var(--color-berry) 67% 100%
+  );
+}
+
+/* 全螢幕檢視照片 */
+.photo-stage:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  padding: 1rem;
+  background: #0b130f;
+}
+
+.photo-stage:fullscreen img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0.75rem;
+}
+
+.photo-stage:fullscreen .photo-fullscreen-btn {
+  display: none;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    padding: 0.65rem 1.15rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-primary {
+    background: var(--color-berry);
+    border-color: var(--color-berry-2);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-berry-2);
+  }
+
+  .btn-gold {
+    background: var(--color-gold);
+    border-color: #a87f27;
+    color: #221a08;
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    background: #ba8e2c;
+  }
+
+  .btn-success {
+    background: var(--color-holly);
+    border-color: #266a47;
+    color: #fff;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: #266a47;
+  }
+
+  .btn-dark {
+    background: var(--color-ink);
+    border-color: #16211c;
+    color: var(--color-cream);
+  }
+
+  .btn-dark:hover:not(:disabled) {
+    background: #33443c;
+  }
+
+  .btn-outline {
+    border-color: color-mix(in srgb, var(--color-ink) 24%, transparent);
+    color: var(--color-ink);
+    background: transparent;
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+
+  /* 半透明中性按鈕：用 currentColor 調色，淺色與深色底都能用 */
+  .btn-ghost {
+    border-color: color-mix(in srgb, currentColor 25%, transparent);
+    color: inherit;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  /* 主要內容卡：白紙卡 */
+  .card-cream {
+    background: var(--color-snow);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgba(31, 45, 39, 0.06);
+  }
+
+  /* 次要面板：微微染色 */
+  .card-glass {
+    background: color-mix(in srgb, var(--color-paper-2) 72%, #ffffff);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    color: var(--color-ink);
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    background: #ffffff;
+    color: var(--color-ink);
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .input:focus {
+    border-color: var(--color-pine);
+    box-shadow: 0 0 0 3px rgba(29, 90, 68, 0.14);
+  }
+
+  .input-sm {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.875rem;
+  }
+}
