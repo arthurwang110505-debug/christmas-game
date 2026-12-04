@@ -134,10 +134,69 @@ function TeamsPanel({
     );
   }
 
+  // 已抽題、尚未判定（Stage 2 計時中不算在等）
+  const waiting = overview.teams.flatMap((team) =>
+    team.stages
+      .filter(
+        (s) =>
+          (s.status === "in_progress" || s.status === "retry") &&
+          s.currentItemId !== null &&
+          !(s.stage === 2 && s.timer?.running),
+      )
+      .map((s) => ({ team, stage: s })),
+  );
+
   return (
     <div className="space-y-4">
       {error && (
         <p className="rounded-lg border border-berry/35 bg-berry/10 px-4 py-3 text-sm text-berry-2">{error}</p>
+      )}
+      {waiting.length > 0 && (
+        <section className="card-cream p-5">
+          <h2 className="font-display text-lg font-bold text-ink">等待判定（{waiting.length}）</h2>
+          <p className="mt-1 text-xs text-ink-2">已抽題、還沒判定的關卡。可以直接在這裡判定，不用找出那張隊伍卡。</p>
+          <div className="mt-3 space-y-2">
+            {waiting.map(({ team, stage }) => {
+              const meta = STAGES.find((m) => m.number === stage.stage)!;
+              const isBusy = busy === team.id;
+              return (
+                <div
+                  key={`${team.id}-${stage.stage}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink/10 bg-white px-3.5 py-2.5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">
+                      第 {team.number} 隊 {team.name} ·{" "}
+                      <span className="font-bold text-berry">STAGE {meta.code}</span> {meta.title}
+                    </p>
+                    <p className="truncate text-xs text-ink-2">
+                      目前題目：{stage.itemLabel ?? "—"}
+                      {stage.part ? `（${stage.part}）` : ""}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={isBusy || stage.status === "passed"}
+                      onClick={() => act(team.id, { action: "judge", stage: stage.stage, decision: "pass" })}
+                      className="btn btn-success btn-sm"
+                    >
+                      <Check className="h-3.5 w-3.5" /> 通過
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isBusy || stage.status === "pending"}
+                      onClick={() => act(team.id, { action: "judge", stage: stage.stage, decision: "retry" })}
+                      className="btn btn-outline btn-sm"
+                    >
+                      重新挑戰
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       )}
       {overview.teams.map((team) => {
         const passed = team.stages.filter((s) => s.status === "passed").length;
@@ -156,24 +215,58 @@ function TeamsPanel({
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => act(team.id, { action: "reset" }, `確定要重置「${team.name}」的全部闖關進度嗎？`)}
-                  className="btn btn-outline btn-sm"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> 重置進度
-                </button>
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => removeTeam(team)}
-                  className="btn btn-outline btn-sm text-berry-2"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> 刪除
-                </button>
-              </div>
+              <details className="relative">
+                <summary className="btn btn-outline btn-sm cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+                  更多
+                </summary>
+                <div className="absolute right-0 z-20 mt-1 w-52 rounded-lg border border-ink/15 bg-white p-1.5 shadow-lg">
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={(e) => {
+                      e.currentTarget.closest("details")?.removeAttribute("open");
+                      act(team.id, { action: "reset" }, `確定要重置「${team.name}」的全部闖關進度嗎？`);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-ink hover:bg-ink/5 disabled:opacity-45"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> 重置全部進度
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={(e) => {
+                      e.currentTarget.closest("details")?.removeAttribute("open");
+                      removeTeam(team);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-berry-2 hover:bg-berry/10 disabled:opacity-45"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> 刪除隊伍
+                  </button>
+                  <div className="my-1 h-px bg-ink/10" />
+                  <p className="px-2.5 py-1 text-xs font-semibold text-ink-2">重置單一關卡</p>
+                  {team.stages.map((s) => {
+                    const m = STAGES.find((x) => x.number === s.stage)!;
+                    return (
+                      <button
+                        key={s.stage}
+                        type="button"
+                        disabled={isBusy}
+                        onClick={(e) => {
+                          e.currentTarget.closest("details")?.removeAttribute("open");
+                          act(
+                            team.id,
+                            { action: "judge", stage: s.stage, decision: "reset" },
+                            `確定要重置「${team.name}」的 Stage ${m.code} 嗎？`,
+                          );
+                        }}
+                        className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-sm text-ink-2 hover:bg-ink/5 disabled:opacity-45"
+                      >
+                        重置 Stage {m.code}
+                      </button>
+                    );
+                  })}
+                </div>
+              </details>
             </div>
 
             <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -216,20 +309,6 @@ function TeamsPanel({
                       >
                         重新挑戰
                       </button>
-                      <button
-                        type="button"
-                        disabled={isBusy || (stage.status === "pending" && stage.currentItemId === null)}
-                        onClick={() =>
-                          act(
-                            team.id,
-                            { action: "judge", stage: stage.stage, decision: "reset" },
-                            `確定要重置「${team.name}」的 Stage ${meta.code} 嗎？`,
-                          )
-                        }
-                        className="btn btn-outline btn-sm"
-                      >
-                        重置此關
-                      </button>
                     </div>
                   </div>
                 );
@@ -248,6 +327,7 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("teams");
   const [revision, setRevision] = useState(0);
   const [sampleBusy, setSampleBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const { overview, refresh } = useAdminOverview();
 
   const sampleTotal = overview
@@ -257,12 +337,13 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const removeSamples = async () => {
     if (!window.confirm("確定要刪除全部範例內容嗎？")) return;
     setSampleBusy(true);
+    setActionError(null);
     try {
       await apiRequest("/api/admin/content/samples", { method: "DELETE" });
       await refresh();
       setRevision((value) => value + 1);
     } catch (err) {
-      window.alert((err as Error).message);
+      setActionError((err as Error).message);
     } finally {
       setSampleBusy(false);
     }
@@ -270,12 +351,13 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
 
   const loadSamples = async () => {
     setSampleBusy(true);
+    setActionError(null);
     try {
       await apiRequest("/api/admin/content/samples", { method: "POST" });
       await refresh();
       setRevision((value) => value + 1);
     } catch (err) {
-      window.alert((err as Error).message);
+      setActionError((err as Error).message);
     } finally {
       setSampleBusy(false);
     }
@@ -315,10 +397,10 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
 
       <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "隊伍數", value: overview?.counts.teams ?? 0 },
-          { label: "全部破關", value: cleared },
-          { label: "已通過關卡", value: overview ? overview.teams.reduce((sum, t) => sum + t.stages.filter((s) => s.status === "passed").length, 0) : 0 },
-          { label: "題庫內容", value: overview ? overview.counts.stage1 + overview.counts.stage2 + overview.counts.stage3 + overview.counts.stage4 : 0 },
+          { label: "隊伍數", value: overview?.counts.teams ?? "—" },
+          { label: "全部破關", value: overview ? cleared : "—" },
+          { label: "已通過關卡", value: overview ? overview.teams.reduce((sum, t) => sum + t.stages.filter((s) => s.status === "passed").length, 0) : "—" },
+          { label: "題庫內容", value: overview ? overview.counts.stage1 + overview.counts.stage2 + overview.counts.stage3 + overview.counts.stage4 : "—" },
         ].map((stat) => (
           <div key={stat.label} className="card-glass px-4 py-3">
             <p className="text-xs text-ink-2">{stat.label}</p>
@@ -346,6 +428,12 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
             載入範例內容
           </button>
         </div>
+      )}
+
+      {actionError && (
+        <p className="mt-3 rounded-lg border border-berry/35 bg-berry/10 px-4 py-3 text-sm text-berry-2">
+          {actionError}
+        </p>
       )}
 
       <nav className="mt-6 flex gap-2 overflow-x-auto pb-1">

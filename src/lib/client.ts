@@ -22,6 +22,32 @@ export async function apiRequest<T>(
   return data as T;
 }
 
+/**
+ * 把底層連線類錯誤轉成玩家看得懂的話；其他訊息（多半是我們自己的中文驗證訊息）原樣保留。
+ * 技術細節不該出現在學生眼前，玩家端顯示錯誤前先過這一層。
+ */
+const WAKE_HINTS = ["DATABASE_URL", "ECONNREFUSED"];
+const CONNECTION_HINTS = [
+  "ETIMEDOUT",
+  "ECONNRESET",
+  "fetch failed",
+  "Failed to fetch",
+  "NetworkError",
+  "Load failed",
+  "fetch failed",
+];
+
+export function friendlyError(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (WAKE_HINTS.some((hint) => message.includes(hint))) {
+    return "系統還在喚醒，請等幾秒再試一次；如果一直失敗，請呼叫關主。";
+  }
+  if (CONNECTION_HINTS.some((hint) => message.includes(hint))) {
+    return "連線有點問題，請再試一次；如果一直失敗，請呼叫關主。";
+  }
+  return message;
+}
+
 /* ---------- 記住上次使用的隊伍（重新整理或回到首頁時可以接續） ---------- */
 
 const TEAM_KEY = "cpc:last-team";
@@ -89,6 +115,62 @@ export function playTimeUp() {
     setTimeout(() => void ctx.close(), 1500);
   } catch {
     // 瀏覽器不支援或未允許播放聲音時忽略
+  }
+}
+
+/** 短促的「啵」一聲：抽題、看題等小事件的確認音 */
+export function playPop() {
+  try {
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime;
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, start);
+    osc.frequency.exponentialRampToValueAtTime(760, start + 0.07);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.14, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.12);
+    setTimeout(() => void ctx.close(), 400);
+  } catch {
+    // 忽略
+  }
+}
+
+/** 過關的勝利音階：C-E-G-C 上行琶音，短而輕 */
+export function playWinJingle() {
+  try {
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + index * 0.11;
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + (index === notes.length - 1 ? 0.5 : 0.2));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + (index === notes.length - 1 ? 0.55 : 0.25));
+    });
+    setTimeout(() => void ctx.close(), 1600);
+  } catch {
+    // 瀏覽器封鎖自動播放時靜靜跳過（視覺慶祝不受影響）
   }
 }
 

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { FullscreenPhoto, StageMasterPanel } from "@/components/ui";
 import { useCountdown } from "@/hooks/useGame";
-import { apiRequest, formatDuration, playTimeUp } from "@/lib/client";
+import { apiRequest, formatDuration, friendlyError, playPop, playTimeUp } from "@/lib/client";
 import {
   STAGES,
   partLabel,
@@ -106,26 +106,32 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   const draw = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await apiRequest<{ state: TeamState }>(`/api/teams/${teamId}/draw`, {
-        method: "POST",
-        body: { stage: 1 },
-      });
-      onState(data.state);
+      setBusy(true);
+      setError(null);
+      try {
+        const data = await apiRequest<{ state: TeamState }>(`/api/teams/${teamId}/draw`, {
+          method: "POST",
+          body: { stage: 1 },
+        });
+        onState(data.state);
+        playPop();
     } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+        setError(friendlyError(err));
+      } finally {
+        setBusy(false);
+      }
+    };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
       <section className="card-cream p-3 sm:p-5">
         {item ? (
-          <>
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, scale: 0.94, rotate: -1.5 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
             <FullscreenPhoto src={item.imageUrl} alt={item.label || "動作參考照片"} />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="font-display text-lg font-semibold">{item.label || "動作參考照片"}</p>
@@ -133,7 +139,7 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
                 <span className="rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1 text-xs font-semibold text-[#7a5b16]">範例照片</span>
               )}
             </div>
-          </>
+          </motion.div>
         ) : (
           <EmptyBank
             bankSize={stage.bankSize}
@@ -369,10 +375,12 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
     const stop = () => setRevealing(false);
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
+    window.addEventListener("keyup", stop);
     window.addEventListener("blur", stop);
     return () => {
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("keyup", stop);
       window.removeEventListener("blur", stop);
     };
   }, [revealing]);
@@ -387,8 +395,9 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
         body: { stage: 2 },
       });
       onState(data.state);
+      playPop();
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(null);
     }
@@ -404,7 +413,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
       });
       onState(data.state);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(null);
     }
@@ -417,15 +426,17 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
     try {
       const data = await apiRequest<{ word: string }>(`/api/teams/${teamId}/word`);
       setWord(data.word);
+      playPop();
     } catch (err) {
       setRevealing(false);
-      setError((err as Error).message);
+      setError(friendlyError(err));
     }
   };
 
   const timer = stage.timer;
   const duration = timer?.durationMs ?? 60_000;
   const progress = Math.min(100, Math.max(0, (remainingMs / duration) * 100));
+  const urgent = Boolean(timer?.running) && !expired && remainingMs <= 10_000;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
@@ -460,7 +471,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 </div>
                 <div
                   className={`mt-1 text-4xl font-bold tabular-nums sm:text-5xl ${
-                    expired ? "text-berry" : "text-ink"
+                    expired ? "text-berry" : urgent ? "animate-urgent text-berry" : "text-ink"
                   }`}
                 >
                   {formatDuration(remainingMs)}
@@ -522,7 +533,14 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 </span>
                 <div className="mt-2 flex min-h-[72px] items-center justify-center rounded-xl border border-dashed border-ink/20 bg-white/70 px-3 py-2 text-center sm:min-h-[84px]">
                   {revealing && word ? (
-                    <span className="font-display text-2xl font-bold text-berry sm:text-4xl">{word}</span>
+                    <motion.span
+                      initial={{ opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                      className="font-display text-2xl font-bold text-berry sm:text-4xl"
+                    >
+                      {word}
+                    </motion.span>
                   ) : (
                     <span className="text-sm text-ink-2">題目已隱藏</span>
                   )}
@@ -530,7 +548,14 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 <button
                   type="button"
                   onPointerDown={startReveal}
+                  onKeyDown={(e) => {
+                    if ((e.key === " " || e.key === "Enter") && !e.repeat && !revealing) {
+                      e.preventDefault();
+                      void startReveal();
+                    }
+                  }}
                   onContextMenu={(e) => e.preventDefault()}
+                  aria-pressed={revealing}
                   className="btn btn-dark btn-sm mt-3 w-full touch-none select-none"
                 >
                   <Eye className="h-3.5 w-3.5" /> 按住顯示題目
@@ -551,7 +576,9 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                     exit={{ opacity: 0 }}
                     className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-night/70 backdrop-blur-sm"
                   >
-                    <span className="font-display text-5xl font-bold text-gold-2">時間到</span>
+                    <span className="animate-stamp inline-block rounded-xl border-4 border-gold-2 px-6 py-2 font-display text-5xl font-bold text-gold-2">
+                      時間到
+                    </span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -603,8 +630,9 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
         body: { stage: 3 },
       });
       onState(data.state);
+      playPop();
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -614,7 +642,12 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
       <section className="rounded-xl border border-ink/20 bg-night p-3 sm:p-5">
         {item ? (
-          <>
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, scale: 0.94, rotate: 1.5 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">
                 <ScanFace className="h-4 w-4" /> 特寫部位：{partLabel(item.part, item.partLabel)}
@@ -627,7 +660,7 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
             </div>
             <FullscreenPhoto src={item.imageUrl} alt="局部特寫照片" />
             <p className="mt-3 text-center text-xs text-cream/55">猜猜看，這是哪一位同學？</p>
-          </>
+          </motion.div>
         ) : (
           <div className="rounded-lg bg-white">
             <EmptyBank
@@ -696,7 +729,6 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
   }, [itemId]);
 
   const draw = async () => {
-    if (item && !window.confirm("確定要重新抽題嗎？目前這首歌會被換掉。")) return;
     setBusy(true);
     setError(null);
     try {
@@ -705,8 +737,9 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
         body: { stage: 4 },
       });
       onState(data.state);
+      playPop();
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -716,7 +749,12 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-start">
       <section className="rounded-xl border border-ink/20 bg-night p-3 sm:p-5">
         {item ? (
-          <>
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, scale: 0.94, rotate: -1.5 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">
                 <Mic2 className="h-4 w-4" /> 猜歌大賽
@@ -728,7 +766,9 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
               )}
             </div>
             <div className="flex min-h-[280px] flex-col items-center justify-center gap-6 px-4 py-8 text-center">
-              <div className="select-none text-7xl sm:text-8xl">{item.emoji}</div>
+              <div aria-hidden className="animate-bob select-none text-7xl sm:text-8xl">
+                {item.emoji}
+              </div>
               <div>
                 <p className="text-xs font-semibold tracking-[0.2em] text-cream/55">歌詞提示</p>
                 <p className="mt-2 font-display text-xl leading-relaxed text-cream/90 sm:text-2xl">
@@ -737,7 +777,7 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
               </div>
               <p className="text-sm text-cream/55">全組一起討論，猜出這是哪一首歌。</p>
             </div>
-          </>
+          </motion.div>
         ) : (
           <div className="rounded-lg bg-white">
             <EmptyBank

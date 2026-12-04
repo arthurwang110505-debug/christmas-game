@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { FontLoader } from "@/components/Decor";
+import { FontLoader, Snowfall, StringLights } from "@/components/Decor";
 
 export const metadata: Metadata = {
   title: "聖誕派對闖關｜Christmas Party Challenge",
@@ -22,6 +22,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="zh-Hant">
       <body className="min-h-dvh font-sans text-ink antialiased selection:bg-gold selection:text-night">
         <FontLoader />
+        <Snowfall />
+        <StringLights />
         <div aria-hidden className="top-stripe" />
         <div className="relative z-10 flex min-h-dvh flex-col">{children}</div>
       </body>

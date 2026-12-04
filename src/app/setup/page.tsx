@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Users } from "lucide-react";
-import { apiRequest, recallTeam, rememberTeam, type StoredTeam } from "@/lib/client";
+import { apiRequest, friendlyError, recallTeam, rememberTeam, type StoredTeam } from "@/lib/client";
 import type { TeamState } from "@/lib/types";
 
 const QUICK_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -78,7 +78,7 @@ export default function SetupPage() {
       rememberTeam(data.state.team);
       router.push(`/team/${data.state.team.id}`);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
       setBusy(false);
     }
   };
