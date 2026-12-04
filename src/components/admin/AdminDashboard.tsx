@@ -202,7 +202,7 @@ function TeamsPanel({
         const passed = team.stages.filter((s) => s.status === "passed").length;
         const isBusy = busy === team.id;
         return (
-          <article key={team.id} className="card-cream p-5">
+          <article key={team.id} className="card-cream card-hover p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-pine font-display text-lg font-bold text-snow">
@@ -404,7 +404,7 @@ export function AdminDashboard({ onLogout }: { onLogout: () => void }) {
         ].map((stat) => (
           <div key={stat.label} className="card-glass px-4 py-3">
             <p className="text-xs text-ink-2">{stat.label}</p>
-            <p className="mt-1 font-display text-2xl font-bold text-ink">{stat.value}</p>
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-ink">{stat.value}</p>
           </div>
         ))}
       </section>

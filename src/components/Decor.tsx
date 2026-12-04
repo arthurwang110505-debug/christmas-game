@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const FONT_URL =
   "https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap";
@@ -8,6 +8,14 @@ const FONT_URL =
 /** 以非阻塞方式載入標題字型；失敗時自動退回系統字型 */
 export function FontLoader() {
   useEffect(() => {
+    if (!document.querySelector('link[data-cpc-font-preconnect]')) {
+      const pre = document.createElement("link");
+      pre.rel = "preconnect";
+      pre.href = "https://fonts.gstatic.com";
+      pre.crossOrigin = "anonymous";
+      pre.setAttribute("data-cpc-font-preconnect", "");
+      document.head.appendChild(pre);
+    }
     if (document.querySelector(`link[href="${FONT_URL}"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -188,32 +196,50 @@ const BAUBLES = [
  * 沒有光暈與動畫，只靠顏色區分亮滅。
  */
 export function ChristmasTree({ lit = 3, className = "w-64" }: { lit?: number; className?: string }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const treeId = `ctree-${uid}`;
+  const foilId = `cfoil-${uid}`;
+  const woodId = `cwood-${uid}`;
+
   return (
     <svg viewBox="0 0 200 250" className={className} role="img" aria-label="聖誕樹">
+      <defs>
+        <linearGradient id={treeId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#378a6c" />
+          <stop offset="100%" stopColor="#276a51" />
+        </linearGradient>
+        <linearGradient id={foilId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f2d488" />
+          <stop offset="55%" stopColor="#c99a33" />
+          <stop offset="100%" stopColor="#a87f27" />
+        </linearGradient>
+        <linearGradient id={woodId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#96683f" />
+          <stop offset="100%" stopColor="#7a5230" />
+        </linearGradient>
+      </defs>
       <g className="tree-sway">
         <ellipse cx="100" cy="240" rx="58" ry="6" fill="rgba(33, 49, 42, 0.12)" />
-        <rect x="91" y="214" width="18" height="24" rx="3" fill="#8a5a35" />
-        <path d="M100 118 L182 220 L18 220 Z" fill="#2a6e54" />
-        <path d="M100 74 L162 168 L38 168 Z" fill="#2f7a5e" />
-        <path d="M100 34 L140 116 L60 116 Z" fill="#35876a" />
+        <rect x="91" y="214" width="18" height="24" rx="3" fill={`url(#${woodId})`} />
+        <path d="M100 118 L182 220 L18 220 Z" fill={`url(#${treeId})`} />
+        <path d="M100 118 L182 220 L150 220 L100 132 Z" fill="rgba(18, 39, 31, 0.14)" />
+        <path d="M100 74 L162 168 L38 168 Z" fill={`url(#${treeId})`} />
+        <path d="M100 74 L162 168 L138 168 L100 84 Z" fill="rgba(18, 39, 31, 0.14)" />
+        <path d="M100 34 L140 116 L60 116 Z" fill={`url(#${treeId})`} />
+        <path d="M100 34 L140 116 L120 116 L100 42 Z" fill="rgba(18, 39, 31, 0.14)" />
         {BAUBLES.map((bauble, index) => {
           const on = lit >= bauble.t;
           if (!on) return <circle key={index} cx={bauble.x} cy={bauble.y} r={4} fill="#1f4a3a" />;
           return (
-            <circle
-              key={index}
-              className="bulb"
-              cx={bauble.x}
-              cy={bauble.y}
-              r={5}
-              fill={bauble.c}
-              style={{ animationDelay: `${((index * 0.37) % 3.2).toFixed(2)}s` }}
-            />
+            <g key={index} className="bulb" style={{ animationDelay: `${((index * 0.37) % 3.2).toFixed(2)}s` }}>
+              <circle cx={bauble.x} cy={bauble.y} r={5} fill={bauble.c} />
+              <circle cx={bauble.x - 1.7} cy={bauble.y - 1.7} r={1.3} fill="rgba(255, 255, 255, 0.6)" />
+            </g>
           );
         })}
         <polygon
           points="100,6 106,20 121,20 109,29 114,43 100,34 86,43 91,29 79,20 94,20"
-          fill={lit > 0 ? "#c99a33" : "#b9b09a"}
+          fill={lit > 0 ? `url(#${foilId})` : "#b9b09a"}
         />
       </g>
     </svg>

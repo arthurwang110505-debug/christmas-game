@@ -144,7 +144,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className={`card-cream flex flex-col p-5 ${locked ? "opacity-60" : ""}`}
+              className={`card-cream card-hover flex flex-col p-5 ${locked ? "opacity-60" : ""}`}
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-[0.18em] text-berry">STAGE {meta.code}</span>

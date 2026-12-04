@@ -25,6 +25,31 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #cdbf9f transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cdbf9f;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b3a27c;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
 
   body {
@@ -34,6 +59,17 @@
 
   button {
     cursor: pointer;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-pine);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   :focus-visible {
@@ -230,43 +266,53 @@
   }
 
   .btn-primary {
-    background: var(--color-berry);
-    border-color: var(--color-berry-2);
+    background: linear-gradient(180deg, #cd4d55 0%, var(--color-berry) 55%, #b03841 100%);
+    border-color: #a13440;
     color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 1px 2px rgba(120, 34, 42, 0.3);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-berry-2);
+    background: linear-gradient(180deg, #c2454d 0%, var(--color-berry-2) 55%, #9e323b 100%);
   }
 
   .btn-gold {
-    background: var(--color-gold);
+    background: linear-gradient(180deg, #d2a545 0%, var(--color-gold) 55%, #b98e2d 100%);
     border-color: #a87f27;
     color: #221a08;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 1px 2px rgba(140, 106, 37, 0.28);
   }
 
   .btn-gold:hover:not(:disabled) {
-    background: #ba8e2c;
+    background: linear-gradient(180deg, #c89c3e 0%, #ba8e2c 55%, #ab8226 100%);
   }
 
   .btn-success {
-    background: var(--color-holly);
+    background: linear-gradient(180deg, #34875d 0%, var(--color-holly) 55%, #276a48 100%);
     border-color: #266a47;
     color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 1px 2px rgba(31, 90, 60, 0.28);
   }
 
   .btn-success:hover:not(:disabled) {
-    background: #266a47;
+    background: linear-gradient(180deg, #2f7d55 0%, #276a48 55%, #215e40 100%);
   }
 
   .btn-dark {
-    background: var(--color-ink);
+    background: linear-gradient(180deg, #2c3f35 0%, var(--color-ink) 60%, #1a2822 100%);
     border-color: #16211c;
     color: var(--color-cream);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
   .btn-dark:hover:not(:disabled) {
-    background: #33443c;
+    background: linear-gradient(180deg, #354a3f 0%, #33443c 60%, #22322a 100%);
   }
 
   .btn-outline {
@@ -303,13 +349,31 @@
     }
   }
 
-  /* 主要內容卡：白紙卡 */
+  /* 主要內容卡：白紙卡（接觸影＋環境影＋頂緣內高光） */
   .card-cream {
     background: var(--color-snow);
     border: 1px solid var(--color-line);
     border-radius: 14px;
     color: var(--color-ink);
-    box-shadow: 0 1px 2px rgba(31, 45, 39, 0.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      0 1px 2px rgba(31, 45, 39, 0.05),
+      0 14px 36px -18px rgba(31, 45, 39, 0.16);
+  }
+
+  /* 可互動卡片：hover 只加深陰影，不位移（指標留在原處） */
+  .card-hover {
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .card-hover:hover {
+    border-color: #d6cbb2;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      0 1px 2px rgba(31, 45, 39, 0.05),
+      0 18px 44px -18px rgba(31, 45, 39, 0.24);
   }
 
   /* 次要面板：微微染色 */
