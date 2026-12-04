@@ -23,7 +23,20 @@ function LoadingBlock() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 pt-16 pb-16">
       <div className="card-glass px-8 py-6 text-center">
-        <p className="animate-pulse text-sm tracking-widest text-ink-2">載入中…</p>
+        <p className="flex items-center justify-center gap-1.5 text-sm tracking-widest text-ink-2">
+          載入中
+          <span aria-hidden className="loading-dot inline-block h-1.5 w-1.5 rounded-full bg-ink-2" />
+          <span
+            aria-hidden
+            className="loading-dot inline-block h-1.5 w-1.5 rounded-full bg-ink-2"
+            style={{ animationDelay: "0.15s" }}
+          />
+          <span
+            aria-hidden
+            className="loading-dot inline-block h-1.5 w-1.5 rounded-full bg-ink-2"
+            style={{ animationDelay: "0.3s" }}
+          />
+        </p>
         {slow && (
           <p className="mt-2 max-w-xs text-xs leading-relaxed text-ink-2">
             資料庫喚醒中，最長可能需要約一分鐘。畫面就緒後會自動繼續，不用重新整理。
@@ -110,7 +123,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
       )}
 
       <section className="mt-8 grid gap-5 lg:grid-cols-3">
-        {STAGES.map((meta) => {
+        {STAGES.map((meta, index) => {
           const stage = state.stages.find((s) => s.stage === meta.number)!;
           const locked = !stage.unlocked;
           const isPassed = stage.status === "passed";
@@ -122,8 +135,15 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 ? "繼續挑戰"
                 : "進入關卡";
           return (
-            <div
+            <motion.div
               key={meta.number}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                delay: Math.min(index * 0.06, 0.18),
+                duration: 0.35,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               className={`card-cream flex flex-col p-5 ${locked ? "opacity-60" : ""}`}
             >
               <div className="flex items-center justify-between">
@@ -139,7 +159,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 <span className="text-xs text-ink-2">挑戰 {stage.attempts} 次</span>
               </div>
               {!locked && stage.status !== "passed" && stage.currentItemId !== null && (
-                <p className="mt-2 rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1.5 text-xs font-semibold text-[#7a5b16]">
+                <p className="animate-breathe mt-2 rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1.5 text-xs font-semibold text-[#7a5b16]">
                   已抽題 · 等待關主判定
                 </p>
               )}
@@ -158,7 +178,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
                   </Link>
                 )}
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </section>

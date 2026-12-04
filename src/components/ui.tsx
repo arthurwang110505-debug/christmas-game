@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { apiRequest } from "@/lib/client";
+import { apiRequest, playWinJingle } from "@/lib/client";
 import {
   STATUS_META,
   type AdminStageInfo,
@@ -124,16 +124,19 @@ export function FullscreenPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+const CONFETTI_COLORS = ["#c2424a", "#c99a33", "#2e7d54", "#21312a", "#e8cd93"];
+
+const CONFETTI = Array.from({ length: 30 }, (_, i) => ({
   id: i,
-  angle: (i / 18) * Math.PI * 2 + (i % 2) * 0.25,
-  dist: 110 + (i % 5) * 36,
-  color: ["#c2424a", "#c99a33", "#2e7d54", "#21312a"][i % 4],
+  wave: i % 2, // 兩波：0 立即、1 延後 0.35s
+  angle: (i / 30) * Math.PI * 2 + (i % 3) * 0.2,
+  dist: 120 + (i % 5) * 40,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
   size: 7 + (i % 3) * 3,
   rot: (i * 47) % 360,
 }));
 
-/** 過關慶祝動畫（單次彩帶，不再無限循環） */
+/** 過關慶祝：印章卡 + 兩波彩帶 + 勝利音階（派對的焦點時刻） */
 export function Celebration({
   open,
   subtitle,
@@ -147,6 +150,10 @@ export function Celebration({
   nextLabel: string;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (open) playWinJingle();
+  }, [open]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -174,24 +181,29 @@ export function Celebration({
                     x: Math.cos(piece.angle) * piece.dist,
                     y: Math.sin(piece.angle) * piece.dist + 60,
                     opacity: 0,
-                    rotate: piece.rot + 320,
+                    rotate: piece.rot + 340,
                     scale: 0.7,
                   }}
-                  transition={{ duration: 1.4, ease: "easeOut" }}
+                  transition={{ duration: 1.5, delay: piece.wave * 0.35, ease: "easeOut" }}
                 />
               ))}
             </div>
             <motion.div
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              initial={{ scale: 1.7, rotate: -7, opacity: 0 }}
+              animate={{ scale: 1, rotate: -2, opacity: 1 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="relative mx-auto inline-flex flex-col items-center rounded-xl border-2 border-gold/70 bg-snow px-9 py-7 text-ink shadow-[0_16px_40px_-18px_rgba(18,39,31,0.5)]"
             >
               <span className="text-[11px] font-bold tracking-[0.28em] text-berry">STAGE CLEAR</span>
               <span className="mt-1.5 font-display text-4xl font-bold text-pine">通過</span>
               <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
             </motion.div>
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"
+            >
               <Link href={nextHref} className="btn btn-gold">
                 {nextLabel}
                 <ArrowRight className="h-4 w-4" />
@@ -199,7 +211,7 @@ export function Celebration({
               <button type="button" onClick={onClose} className="btn btn-ghost bg-snow">
                 留在本關
               </button>
-            </div>
+            </motion.div>
           </div>
         </motion.div>
       )}
