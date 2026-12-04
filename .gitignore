@@ -8,3 +8,7 @@ build/
 .env.*.local
 *.tsbuildinfo
 .DS_Store
+
+# Impeccable：本機個人設定不進版控
+.claude/settings.local.json
+.impeccable/config.local.json
