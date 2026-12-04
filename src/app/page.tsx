@@ -43,17 +43,14 @@ export default function HomePage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
         <section className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <p className="inline-flex items-center rounded-md border border-pine/35 bg-white/60 px-3 py-1 text-xs font-semibold tracking-[0.15em] text-pine">
-              班級聖誕派對 · 分組闖關
-            </p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.15] text-ink sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-4xl font-bold leading-[1.15] text-ink sm:text-5xl lg:text-6xl">
               聖誕派對闖關
             </h1>
             <p className="mt-2 text-xs font-bold tracking-[0.35em] text-[#8a6a25]">
               CHRISTMAS PARTY CHALLENGE
             </p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-2">
-              四個關卡、四位關主。每一組依序完成動作模仿、你畫我猜、猜猜照片中的人與猜歌大賽，由關主現場判定是否通過。
+              班級聖誕派對專用的分組闖關：四個關卡、四位關主，每一組依序完成動作模仿、你畫我猜、猜猜照片中的人與猜歌大賽，由關主現場判定是否通過。
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link href="/setup" className="btn btn-primary px-6 py-3 text-base">
@@ -74,7 +71,7 @@ export default function HomePage() {
 
         <section className="mt-16">
           <div className="flex items-center gap-2.5">
-            <span className="inline-block h-2.5 w-2.5 bg-berry" aria-hidden />
+            <span className="inline-block h-2.5 w-2.5 rotate-45 bg-berry" aria-hidden />
             <h2 className="font-display text-2xl font-bold text-ink">四個關卡</h2>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -97,7 +94,7 @@ export default function HomePage() {
 
         <section className="mt-14">
           <div className="flex items-center gap-2.5">
-            <span className="inline-block h-2.5 w-2.5 bg-pine" aria-hidden />
+            <span className="inline-block h-2.5 w-2.5 rotate-45 bg-pine" aria-hidden />
             <h2 className="font-display text-2xl font-bold text-ink">遊戲規則</h2>
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

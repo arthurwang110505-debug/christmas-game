@@ -192,11 +192,13 @@ export function Celebration({
               initial={{ scale: 1.7, rotate: -7, opacity: 0 }}
               animate={{ scale: 1, rotate: -2, opacity: 1 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mx-auto inline-flex flex-col items-center rounded-xl border-2 border-gold/70 bg-snow px-9 py-7 text-ink shadow-[0_16px_40px_-18px_rgba(18,39,31,0.5)]"
+              className="relative mx-auto inline-flex flex-col items-center rounded-2xl bg-linear-to-b from-gold-2 via-gold to-[#a87f27] p-[3px] shadow-[0_20px_50px_-20px_rgba(18,39,31,0.55)]"
             >
-              <span className="text-[11px] font-bold tracking-[0.28em] text-berry">STAGE CLEAR</span>
-              <span className="mt-1.5 font-display text-4xl font-bold text-pine">通過</span>
-              <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
+              <div className="inline-flex flex-col items-center rounded-[13px] bg-snow px-9 py-7 text-ink">
+                <span className="text-[11px] font-bold tracking-[0.28em] text-berry">STAGE CLEAR</span>
+                <span className="mt-1.5 font-display text-4xl font-bold text-pine">通過</span>
+                <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
+              </div>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 10 }}
