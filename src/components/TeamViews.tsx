@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -9,13 +9,38 @@ import { ChristmasTree } from "@/components/Decor";
 import { StageFourView, StageOneView, StageThreeView, StageTwoView } from "@/components/StageViews";
 import { Celebration, StageIcon, StatusChip } from "@/components/ui";
 import { useTeamState } from "@/hooks/useGame";
-import { apiRequest, formatTime } from "@/lib/client";
+import { apiRequest, formatTime, friendlyError } from "@/lib/client";
 import { STAGES, type StageNumber, type TeamState } from "@/lib/types";
 
 function LoadingBlock() {
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), 2500);
+    return () => clearTimeout(id);
+  }, []);
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-4 pt-16 pb-16">
-      <p className="animate-pulse text-sm tracking-widest text-ink-2">載入中…</p>
+      <div className="card-glass px-8 py-6 text-center">
+        <p className="animate-pulse text-sm tracking-widest text-ink-2">載入中…</p>
+        {slow && (
+          <p className="mt-2 max-w-xs text-xs leading-relaxed text-ink-2">
+            資料庫喚醒中，最長可能需要約一分鐘。畫面就緒後會自動繼續，不用重新整理。
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function OfflineBar({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-gold/15 px-4 py-2.5 text-sm text-ink">
+      <span>連線不穩定，正在自動重試。</span>
+      <button type="button" onClick={onRetry} className="btn btn-outline btn-sm">
+        立即重試
+      </button>
     </div>
   );
 }
@@ -25,7 +50,7 @@ function ErrorBlock({ message, teamId }: { message: string; teamId: number }) {
     <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 pt-16 pb-16">
       <div className="card-cream w-full p-7 text-center">
         <h1 className="font-display text-2xl font-bold">無法載入隊伍資料</h1>
-        <p className="mt-2 text-sm text-ink-2">{message}</p>
+        <p className="mt-2 text-sm text-ink-2">{friendlyError(message)}</p>
         <div className="mt-5 flex flex-col gap-3">
           <Link href={`/team/${teamId}`} className="btn btn-primary">
             重新載入
@@ -41,7 +66,7 @@ function ErrorBlock({ message, teamId }: { message: string; teamId: number }) {
 
 /** 關卡選擇 */
 export function TeamHub({ teamId }: { teamId: number }) {
-  const { state, error } = useTeamState(teamId);
+  const { state, error, offline, refresh } = useTeamState(teamId);
 
   // 已有資料時不因短暫的網路錯誤而整頁替換
   if (!state) return error ? <ErrorBlock message={error} teamId={teamId} /> : <LoadingBlock />;
@@ -67,6 +92,8 @@ export function TeamHub({ teamId }: { teamId: number }) {
           </Link>
         </div>
       </header>
+
+      {offline && <OfflineBar onRetry={() => void refresh()} />}
 
       <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-ink/10">
         <motion.div
@@ -111,6 +138,11 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 <StatusChip status={stage.status} />
                 <span className="text-xs text-ink-2">挑戰 {stage.attempts} 次</span>
               </div>
+              {!locked && stage.status !== "passed" && stage.currentItemId !== null && (
+                <p className="mt-2 rounded-md border border-gold/50 bg-gold/15 px-2.5 py-1.5 text-xs font-semibold text-[#7a5b16]">
+                  已抽題 · 等待關主判定
+                </p>
+              )}
               <div className="mt-5">
                 {locked ? (
                   <div className="flex items-center justify-center gap-2 rounded-lg bg-ink/5 px-5 py-3 text-sm font-semibold text-ink-2">
@@ -131,9 +163,15 @@ export function TeamHub({ teamId }: { teamId: number }) {
         })}
       </section>
 
-      <div className="mt-8 text-center">
-        <Link href="/setup" className="text-sm text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+      <div className="mt-8 flex items-center justify-center gap-4 text-center text-sm">
+        <Link href="/setup" className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
           切換隊伍
+        </Link>
+        <span aria-hidden className="text-ink/25">
+          ｜
+        </span>
+        <Link href="/admin" className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+          關主後台
         </Link>
       </div>
     </main>
@@ -142,7 +180,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
 
 /** 關卡外框：依關卡編號載入對應的專屬介面 */
 export function StageClient({ teamId, stage }: { teamId: number; stage: StageNumber }) {
-  const { state, error, applyState, offsetRef } = useTeamState(teamId);
+  const { state, error, offline, refresh, applyState, offsetRef } = useTeamState(teamId);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
   if (!state) return error ? <ErrorBlock message={error} teamId={teamId} /> : <LoadingBlock />;
@@ -172,6 +210,7 @@ export function StageClient({ teamId, stage }: { teamId: number; stage: StageNum
         </div>
         <h1 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">{meta.title}</h1>
         <p className="mt-1 text-sm text-ink-2">{meta.description}</p>
+        {offline && current.unlocked && <OfflineBar onRetry={() => void refresh()} />}
       </header>
 
       {!current.unlocked ? (
@@ -276,12 +315,17 @@ export function ResultsView({ teamId }: { teamId: number }) {
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href={`/team/${teamId}`} className="btn btn-primary">
                 回到關卡選擇
               </Link>
-              <button type="button" onClick={restart} disabled={busy} className="btn btn-outline">
-                <RotateCcw className="h-4 w-4" /> {busy ? "重置中…" : "重新開始"}
+              <button
+                type="button"
+                onClick={restart}
+                disabled={busy}
+                className="btn btn-outline btn-sm text-ink-2"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> {busy ? "重置中…" : "重新開始"}
               </button>
             </div>
           </div>

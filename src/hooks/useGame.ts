@@ -12,9 +12,11 @@ export function useTeamState(teamId: number) {
   const [state, setState] = useState<TeamState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const versionRef = useRef<string | null>(null);
   const offsetRef = useRef(0);
   const seqRef = useRef(0);
+  const failRef = useRef(0);
 
   const applyState = useCallback((next: TeamState) => {
     versionRef.current = next.version;
@@ -45,9 +47,13 @@ export function useTeamState(teamId: number) {
     const poll = async () => {
       try {
         const data = await apiRequest<{ meta: TeamMeta }>(`/api/teams/${teamId}/meta`);
+        failRef.current = 0;
+        setOffline(false);
         if (data.meta.version !== versionRef.current) await refresh();
       } catch {
-        // 網路暫時中斷時忽略，下一次輪詢會再試
+        // 網路暫時中斷：連續失敗兩次才顯示「連線不穩定」，避免閃爍
+        failRef.current += 1;
+        if (failRef.current >= 2) setOffline(true);
       }
     };
     const start = () => {
@@ -78,7 +84,7 @@ export function useTeamState(teamId: number) {
     };
   }, [teamId, refresh]);
 
-  return { state, loading, error, refresh, applyState, offsetRef };
+  return { state, loading, error, offline, refresh, applyState, offsetRef };
 }
 
 /** 管理後台：各組進度，每 3 秒同步一次 */

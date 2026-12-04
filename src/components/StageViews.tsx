@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { FullscreenPhoto, StageMasterPanel } from "@/components/ui";
 import { useCountdown } from "@/hooks/useGame";
-import { apiRequest, formatDuration, playTimeUp } from "@/lib/client";
+import { apiRequest, formatDuration, friendlyError, playTimeUp } from "@/lib/client";
 import {
   STAGES,
   partLabel,
@@ -106,20 +106,20 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   const draw = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const data = await apiRequest<{ state: TeamState }>(`/api/teams/${teamId}/draw`, {
-        method: "POST",
-        body: { stage: 1 },
-      });
-      onState(data.state);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+      setBusy(true);
+      setError(null);
+      try {
+        const data = await apiRequest<{ state: TeamState }>(`/api/teams/${teamId}/draw`, {
+          method: "POST",
+          body: { stage: 1 },
+        });
+        onState(data.state);
+      } catch (err) {
+        setError(friendlyError(err));
+      } finally {
+        setBusy(false);
+      }
+    };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
@@ -369,10 +369,12 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
     const stop = () => setRevealing(false);
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
+    window.addEventListener("keyup", stop);
     window.addEventListener("blur", stop);
     return () => {
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("keyup", stop);
       window.removeEventListener("blur", stop);
     };
   }, [revealing]);
@@ -388,7 +390,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
       });
       onState(data.state);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(null);
     }
@@ -404,7 +406,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
       });
       onState(data.state);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(null);
     }
@@ -419,7 +421,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
       setWord(data.word);
     } catch (err) {
       setRevealing(false);
-      setError((err as Error).message);
+      setError(friendlyError(err));
     }
   };
 
@@ -530,7 +532,14 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 <button
                   type="button"
                   onPointerDown={startReveal}
+                  onKeyDown={(e) => {
+                    if ((e.key === " " || e.key === "Enter") && !e.repeat && !revealing) {
+                      e.preventDefault();
+                      void startReveal();
+                    }
+                  }}
                   onContextMenu={(e) => e.preventDefault()}
+                  aria-pressed={revealing}
                   className="btn btn-dark btn-sm mt-3 w-full touch-none select-none"
                 >
                   <Eye className="h-3.5 w-3.5" /> 按住顯示題目
@@ -604,7 +613,7 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
       });
       onState(data.state);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -696,7 +705,6 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
   }, [itemId]);
 
   const draw = async () => {
-    if (item && !window.confirm("確定要重新抽題嗎？目前這首歌會被換掉。")) return;
     setBusy(true);
     setError(null);
     try {
@@ -706,7 +714,7 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
       });
       onState(data.state);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -728,7 +736,9 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
               )}
             </div>
             <div className="flex min-h-[280px] flex-col items-center justify-center gap-6 px-4 py-8 text-center">
-              <div className="select-none text-7xl sm:text-8xl">{item.emoji}</div>
+              <div aria-hidden className="select-none text-7xl sm:text-8xl">
+                {item.emoji}
+              </div>
               <div>
                 <p className="text-xs font-semibold tracking-[0.2em] text-cream/55">歌詞提示</p>
                 <p className="mt-2 font-display text-xl leading-relaxed text-cream/90 sm:text-2xl">

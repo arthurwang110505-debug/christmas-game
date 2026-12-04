@@ -192,6 +192,7 @@ function QuestionRow({
             value={word}
             maxLength={30}
             onChange={(e) => setWord(e.target.value)}
+            aria-label={`編輯題目（原：${item.word}）`}
             placeholder="題目"
             className="input input-sm min-w-[8rem] flex-1"
           />
@@ -199,6 +200,7 @@ function QuestionRow({
             value={category}
             maxLength={12}
             onChange={(e) => setCategory(e.target.value)}
+            aria-label={`編輯類別（原：${item.category || "無"}）`}
             placeholder="類別"
             className="input input-sm w-28"
           />
@@ -299,27 +301,39 @@ export function Stage2Panel() {
     <div className="space-y-5">
       <form onSubmit={add} className="card-cream p-5">
         <h2 className="font-display text-xl font-bold">新增題目</h2>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <input
-            value={word}
-            maxLength={30}
-            onChange={(e) => setWord(e.target.value)}
-            placeholder="題目（例如：聖誕樹）"
-            className="input min-w-[10rem] flex-1"
-          />
-          <input
-            value={category}
-            maxLength={12}
-            list="stage2-categories"
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="類別（可留空）"
-            className="input sm:w-44"
-          />
-          <datalist id="stage2-categories">
-            {categories.map((item) => (
-              <option key={item} value={item} />
-            ))}
-          </datalist>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+          <div>
+            <label htmlFor="s2-word" className="block text-sm font-semibold text-ink">
+              題目
+            </label>
+            <input
+              id="s2-word"
+              value={word}
+              maxLength={30}
+              onChange={(e) => setWord(e.target.value)}
+              placeholder="例如：聖誕樹"
+              className="input mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="s2-category" className="block text-sm font-semibold text-ink-2">
+              類別（可留空）
+            </label>
+            <input
+              id="s2-category"
+              value={category}
+              maxLength={12}
+              list="stage2-categories"
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="例如：食物"
+              className="input mt-1.5"
+            />
+            <datalist id="stage2-categories">
+              {categories.map((item) => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
+          </div>
           <button type="submit" disabled={busy || !word.trim()} className="btn btn-primary">
             <Plus className="h-4 w-4" /> 新增
           </button>
@@ -337,6 +351,7 @@ export function Stage2Panel() {
               value={bulk}
               onChange={(e) => setBulk(e.target.value)}
               rows={5}
+              aria-label="批次題目（一行一個）"
               placeholder={"一行一個題目，例如：\n聖誕樹\n雪人\n薑餅人"}
               className="input"
             />
@@ -358,6 +373,7 @@ export function Stage2Panel() {
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            aria-label="搜尋題目"
             placeholder="搜尋題目…"
             className="input sm:w-72"
           />
@@ -767,10 +783,10 @@ function Stage4Card({
     <div className="card-cream p-4">
       {editing ? (
         <div className="space-y-2">
-          <input value={emoji} maxLength={20} onChange={(e) => setEmoji(e.target.value)} placeholder="emoji 線索" className="input input-sm" />
-          <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="歌名（必填）" className="input input-sm" />
-          <input value={artist} maxLength={60} onChange={(e) => setArtist(e.target.value)} placeholder="歌手（選填）" className="input input-sm" />
-          <textarea value={lyric} maxLength={120} onChange={(e) => setLyric(e.target.value)} placeholder="歌詞提示（必填）" rows={2} className="input input-sm" />
+          <input value={emoji} maxLength={20} onChange={(e) => setEmoji(e.target.value)} aria-label="編輯 emoji 線索" placeholder="emoji 線索" className="input input-sm" />
+          <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} aria-label="編輯歌名" placeholder="歌名（必填）" className="input input-sm" />
+          <input value={artist} maxLength={60} onChange={(e) => setArtist(e.target.value)} aria-label="編輯歌手" placeholder="歌手（選填）" className="input input-sm" />
+          <textarea value={lyric} maxLength={120} onChange={(e) => setLyric(e.target.value)} aria-label="編輯歌詞提示" placeholder="歌詞提示（必填）" rows={2} className="input input-sm" />
           <div className="flex flex-wrap items-center gap-2">
             <input value={category} maxLength={12} onChange={(e) => setCategory(e.target.value)} placeholder="類別" className="input input-sm w-28" />
             <div className="flex gap-1.5">
@@ -898,43 +914,78 @@ export function Stage4Panel() {
       <form onSubmit={add} className="card-cream p-5">
         <h2 className="font-display text-xl font-bold">新增歌曲</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <input
-            value={emoji}
-            maxLength={20}
-            onChange={(e) => setEmoji(e.target.value)}
-            placeholder="emoji 線索（例如：⭐🌟）"
-            className="input"
-          />
-          <input
-            value={category}
-            maxLength={12}
-            list="stage4-categories"
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="類別（例如：兒歌、經典、聖誕）"
-            className="input"
-          />
-          <input
-            value={title}
-            maxLength={60}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="歌名（必填）"
-            className="input"
-          />
-          <input
-            value={artist}
-            maxLength={60}
-            onChange={(e) => setArtist(e.target.value)}
-            placeholder="歌手（選填）"
-            className="input"
-          />
-          <textarea
-            value={lyric}
-            maxLength={120}
-            onChange={(e) => setLyric(e.target.value)}
-            placeholder="歌詞提示（必填，一句即可）"
-            rows={2}
-            className="input sm:col-span-2"
-          />
+          <div>
+            <label htmlFor="s4-emoji" className="block text-sm font-semibold text-ink-2">
+              emoji 線索
+            </label>
+            <input
+              id="s4-emoji"
+              value={emoji}
+              maxLength={20}
+              onChange={(e) => setEmoji(e.target.value)}
+              placeholder="例如：⭐🌟"
+              className="input mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="s4-category" className="block text-sm font-semibold text-ink-2">
+              類別
+            </label>
+            <input
+              id="s4-category"
+              value={category}
+              maxLength={12}
+              list="stage4-categories"
+              onChange={(e) => setCategory(e.target.value)}
+              placeholder="例如：兒歌、經典、聖誕"
+              className="input mt-1.5"
+            />
+            <datalist id="stage4-categories">
+              {categories.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </div>
+          <div>
+            <label htmlFor="s4-title" className="block text-sm font-semibold text-ink">
+              歌名（必填）
+            </label>
+            <input
+              id="s4-title"
+              value={title}
+              maxLength={60}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="例如：小星星"
+              className="input mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="s4-artist" className="block text-sm font-semibold text-ink-2">
+              歌手（選填）
+            </label>
+            <input
+              id="s4-artist"
+              value={artist}
+              maxLength={60}
+              onChange={(e) => setArtist(e.target.value)}
+              placeholder="例如：佚名"
+              className="input mt-1.5"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="s4-lyric" className="block text-sm font-semibold text-ink">
+              歌詞提示（必填，一句即可）
+            </label>
+            <textarea
+              id="s4-lyric"
+              value={lyric}
+              maxLength={120}
+              onChange={(e) => setLyric(e.target.value)}
+              placeholder="例如：一閃一閃亮晶晶"
+              rows={2}
+              className="input mt-1.5"
+            />
+          </div>
           <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-ink-2">難度</span>
             {([1, 2, 3] as Stage4Difficulty[]).map((d) => (
@@ -949,11 +1000,6 @@ export function Stage4Panel() {
             ))}
           </div>
         </div>
-        <datalist id="stage4-categories">
-          {categories.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
         <button type="submit" disabled={busy} className="btn btn-primary mt-4">
           <Plus className="h-4 w-4" /> 新增
         </button>

@@ -170,6 +170,14 @@
     font-size: 0.8rem;
   }
 
+  /* 觸控裝置上把小按鈕加大到可穩定點擊的尺寸 */
+  @media (pointer: coarse) {
+    .btn-sm {
+      padding: 0.6rem 0.95rem;
+      font-size: 0.85rem;
+    }
+  }
+
   /* 主要內容卡：白紙卡 */
   .card-cream {
     background: var(--color-snow);
