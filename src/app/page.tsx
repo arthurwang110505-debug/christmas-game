@@ -31,6 +31,10 @@ const RULES = [
   },
 ];
 
+const TITLE = Array.from("聖誕派對闖關");
+/** 「聖誕」用莓果紅、「闖關」用松綠，其餘維持墨色 */
+const TITLE_ACCENT: Record<number, string> = { 0: "text-berry", 1: "text-berry", 4: "text-pine", 5: "text-pine" };
+
 export default function HomePage() {
   const [last, setLast] = useState<StoredTeam | null>(null);
 
@@ -43,8 +47,20 @@ export default function HomePage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
         <section className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <h1 className="font-display text-4xl font-bold leading-[1.15] text-ink sm:text-5xl lg:text-6xl">
-              聖誕派對闖關
+            <h1
+              aria-label="聖誕派對闖關"
+              className="font-display text-5xl font-black leading-[1.15] text-ink sm:text-6xl lg:text-7xl"
+            >
+              {TITLE.map((char, index) => (
+                <span
+                  key={index}
+                  aria-hidden
+                  className={`hop-char ${TITLE_ACCENT[index] ?? ""}`}
+                  style={{ animationDelay: `${0.05 + index * 0.07}s` }}
+                >
+                  {char}
+                </span>
+              ))}
             </h1>
             <p className="mt-2 text-xs font-bold tracking-[0.35em] text-[#8a6a25]">
               CHRISTMAS PARTY CHALLENGE
@@ -53,7 +69,7 @@ export default function HomePage() {
               班級聖誕派對專用的分組闖關：四個關卡、四位關主，每一組依序完成動作模仿、你畫我猜、猜猜照片中的人與猜歌大賽，由關主現場判定是否通過。
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/setup" className="btn btn-primary px-6 py-3 text-base">
+              <Link href="/setup" className="btn btn-primary btn-shine px-7 py-3.5 text-lg">
                 開始遊戲 <ArrowRight className="h-5 w-5" />
               </Link>
               {last && (

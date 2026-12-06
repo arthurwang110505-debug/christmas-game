@@ -199,14 +199,188 @@
   animation: cpc-dot 1.2s ease-in-out infinite;
 }
 
+/* ---------- 嗨一點：燈串、拐杖糖、按鈕閃光、標題彈跳 ---------- */
+
+/* 燈泡輪流亮起：亮的時候有自己顏色的光（燈泡本來就會發光） */
+@keyframes cpc-chase {
+  0%,
+  100% {
+    opacity: 0.72;
+    filter: saturate(0.85) brightness(0.92);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30%,
+  55% {
+    opacity: 1;
+    filter: saturate(1.1) brightness(1.08);
+    box-shadow:
+      0 0 6px 1px var(--bulb),
+      0 2px 12px 2px color-mix(in srgb, var(--bulb) 45%, transparent);
+  }
+}
+
+.bulb-chase {
+  animation: cpc-chase 1.6s ease-in-out infinite;
+}
+
+/* 拐杖糖條紋：會往前跑的進度條 */
+@keyframes cpc-candy {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+.candy-stripe {
+  background-color: var(--color-berry);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-berry) 0 7px,
+    #fff6ea 7px 14px
+  );
+  background-size: 28px 28px;
+  animation: cpc-candy 0.9s linear infinite;
+  box-shadow: inset 0 -2px 0 rgba(120, 30, 38, 0.18);
+}
+
+/* 頂端星星：四關全亮時跳一下、閃一下 */
+@keyframes cpc-star {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+  12% {
+    transform: scale(1.18) rotate(-8deg);
+    filter: brightness(1.25);
+  }
+  24% {
+    transform: scale(0.96) rotate(4deg);
+  }
+  36% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+.star-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  animation: cpc-star 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+/* 主要按鈕：每隔幾秒掃過一道光，提醒「按這裡」 */
+@keyframes cpc-shine {
+  0%,
+  70% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-140%) skewX(-20deg);
+  animation: cpc-shine 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 標題逐字彈跳：只在進場時跳一次 */
+@keyframes cpc-hop {
+  0% {
+    transform: translateY(0.5em) scale(0.6) rotate(-8deg);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(-0.12em) scale(1.08) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.hop-char {
+  display: inline-block;
+  animation: cpc-hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 輪到這一關：卡片外圈金色呼吸光（暗示「下一個就是你們」） */
+@keyframes cpc-glow-ring {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--color-gold),
+      0 14px 36px -18px rgba(31, 45, 39, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--color-gold-2),
+      0 0 0 7px color-mix(in srgb, var(--color-gold) 22%, transparent),
+      0 18px 40px -16px rgba(140, 106, 37, 0.35);
+  }
+}
+
+.next-up {
+  border-color: var(--color-gold);
+  animation: cpc-glow-ring 2.2s ease-in-out infinite;
+}
+
+/* 已通過卡片角落的小印章 */
+@keyframes cpc-wobble {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+
+.stamp-wobble {
+  animation: cpc-wobble 3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bulb,
+  .bulb-chase,
   .tree-sway,
   .animate-bob,
   .animate-urgent,
   .animate-breathe,
-  .loading-dot {
+  .loading-dot,
+  .candy-stripe,
+  .star-pop,
+  .btn-shine::after,
+  .next-up,
+  .stamp-wobble {
     animation: none !important;
+  }
+
+  .bulb-chase {
+    opacity: 1;
+  }
+
+  .btn-shine::after {
+    display: none;
+  }
+
+  .hop-char {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
   }
 
   .animate-stamp {
@@ -253,7 +427,9 @@
       background-color 0.15s ease,
       border-color 0.15s ease,
       color 0.15s ease,
-      opacity 0.15s ease;
+      opacity 0.15s ease,
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.18s ease;
   }
 
   .btn:disabled {
@@ -262,7 +438,32 @@
   }
 
   .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: translateY(1px) scale(0.97);
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled),
+    .btn-gold:hover:not(:disabled),
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 8px 18px -8px rgba(161, 52, 64, 0.65);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 8px 18px -8px rgba(140, 106, 37, 0.6);
+    }
+  }
+
+  /* 按下去時一定往下壓（蓋過 hover 的上浮） */
+  .btn:hover:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97);
   }
 
   .btn-primary {

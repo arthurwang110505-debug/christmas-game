@@ -19,7 +19,8 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import { apiRequest, playWinJingle } from "@/lib/client";
+import { ConfettiBurst } from "@/components/Decor";
+import { apiRequest, buzz, playWinJingle } from "@/lib/client";
 import {
   STATUS_META,
   type AdminStageInfo,
@@ -124,19 +125,19 @@ export function FullscreenPhoto({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-const CONFETTI_COLORS = ["#c2424a", "#c99a33", "#2e7d54", "#21312a", "#e8cd93"];
+const CONFETTI_COLORS = ["#c2424a", "#c99a33", "#2e7d54", "#e8cd93", "#ef4f58", "#3fcf86"];
 
-const CONFETTI = Array.from({ length: 30 }, (_, i) => ({
+const CONFETTI = Array.from({ length: 36 }, (_, i) => ({
   id: i,
-  wave: i % 2, // 兩波：0 立即、1 延後 0.35s
-  angle: (i / 30) * Math.PI * 2 + (i % 3) * 0.2,
-  dist: 120 + (i % 5) * 40,
+  wave: i % 2, // 兩波：0 立即、1 延後 0.3s
+  angle: (i / 36) * Math.PI * 2 + (i % 3) * 0.2,
+  dist: 130 + (i % 5) * 44,
   color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
   size: 7 + (i % 3) * 3,
   rot: (i * 47) % 360,
 }));
 
-/** 過關慶祝：印章卡 + 兩波彩帶 + 勝利音階（派對的焦點時刻） */
+/** 過關慶祝：印章重重蓋下 + 衝擊波 + 左右彩帶砲 + 勝利音樂 + 手機震動（派對的焦點時刻） */
 export function Celebration({
   open,
   subtitle,
@@ -151,73 +152,112 @@ export function Celebration({
   onClose: () => void;
 }) {
   useEffect(() => {
-    if (open) playWinJingle();
+    if (!open) return;
+    playWinJingle();
+    buzz([70, 50, 140]);
   }, [open]);
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-night/60 p-4 backdrop-blur-sm"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <div className="relative w-full max-w-md text-center">
-            <div className="pointer-events-none absolute top-1/2 left-1/2">
-              {CONFETTI.map((piece) => (
-                <motion.span
-                  key={piece.id}
-                  className="absolute rounded-sm"
-                  style={{
-                    width: piece.size,
-                    height: piece.size * 0.6,
-                    backgroundColor: piece.color,
-                    left: -piece.size / 2,
-                    top: -piece.size / 2,
-                  }}
-                  initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
-                  animate={{
-                    x: Math.cos(piece.angle) * piece.dist,
-                    y: Math.sin(piece.angle) * piece.dist + 60,
-                    opacity: 0,
-                    rotate: piece.rot + 340,
-                    scale: 0.7,
-                  }}
-                  transition={{ duration: 1.5, delay: piece.wave * 0.35, ease: "easeOut" }}
-                />
-              ))}
-            </div>
+    <>
+      <ConfettiBurst fireKey={open ? "stage-clear" : null} waves={3} />
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-night/65 p-4 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            {/* 蓋章瞬間的白色閃光 */}
             <motion.div
-              initial={{ scale: 1.7, rotate: -7, opacity: 0 }}
-              animate={{ scale: 1, rotate: -2, opacity: 1 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mx-auto inline-flex flex-col items-center rounded-2xl bg-linear-to-b from-gold-2 via-gold to-[#a87f27] p-[3px] shadow-[0_20px_50px_-20px_rgba(18,39,31,0.55)]"
-            >
-              <div className="inline-flex flex-col items-center rounded-[13px] bg-snow px-9 py-7 text-ink">
-                <span className="text-[11px] font-bold tracking-[0.28em] text-berry">STAGE CLEAR</span>
-                <span className="mt-1.5 font-display text-4xl font-bold text-pine">通過</span>
-                <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-snow"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 0, 0.55, 0] }}
+              transition={{ duration: 0.7, times: [0, 0.3, 0.42, 1], ease: "easeOut" }}
+            />
+            <div className="relative w-full max-w-md text-center">
+              <div className="pointer-events-none absolute top-1/2 left-1/2">
+                {CONFETTI.map((piece) => (
+                  <motion.span
+                    key={piece.id}
+                    className="absolute rounded-sm"
+                    style={{
+                      width: piece.size,
+                      height: piece.size * 0.6,
+                      backgroundColor: piece.color,
+                      left: -piece.size / 2,
+                      top: -piece.size / 2,
+                    }}
+                    initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 1 }}
+                    animate={{
+                      x: Math.cos(piece.angle) * piece.dist,
+                      y: Math.sin(piece.angle) * piece.dist + 70,
+                      opacity: 0,
+                      rotate: piece.rot + 400,
+                      scale: 0.7,
+                    }}
+                    transition={{ duration: 1.5, delay: 0.18 + piece.wave * 0.3, ease: "easeOut" }}
+                  />
+                ))}
               </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"
-            >
-              <Link href={nextHref} className="btn btn-gold">
-                {nextLabel}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <button type="button" onClick={onClose} className="btn btn-ghost bg-snow">
-                留在本關
-              </button>
-            </motion.div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+
+              <div className="relative inline-block">
+                {/* 衝擊波：兩圈金色往外擴散 */}
+                {[0, 1].map((ring) => (
+                  <motion.span
+                    key={ring}
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 rounded-2xl border-4 border-gold-2"
+                    initial={{ scale: 1, opacity: 0 }}
+                    animate={{ scale: 1.7 + ring * 0.35, opacity: [0, 0.85, 0] }}
+                    transition={{ duration: 0.9, delay: 0.2 + ring * 0.14, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                ))}
+                <motion.div
+                  initial={{ scale: 2.4, rotate: -14, opacity: 0 }}
+                  animate={{
+                    scale: [2.4, 0.92, 1.04, 1],
+                    rotate: [-14, -1, -3, -2],
+                    opacity: [0, 1, 1, 1],
+                  }}
+                  transition={{ duration: 0.6, times: [0, 0.45, 0.7, 1], ease: "easeOut" }}
+                  className="relative mx-auto inline-flex flex-col items-center rounded-2xl bg-linear-to-b from-gold-2 via-gold to-[#a87f27] p-[3px] shadow-[0_24px_60px_-20px_rgba(18,39,31,0.6)]"
+                >
+                  <div className="inline-flex flex-col items-center rounded-[13px] bg-snow px-10 py-7 text-ink">
+                    <span className="text-xs font-bold tracking-[0.3em] text-berry">STAGE CLEAR</span>
+                    <motion.span
+                      className="mt-1.5 font-display text-5xl font-black text-pine"
+                      initial={{ scale: 1 }}
+                      animate={{ scale: [1, 1.12, 1] }}
+                      transition={{ delay: 0.62, duration: 0.4, ease: "easeOut" }}
+                    >
+                      通過！
+                    </motion.span>
+                    <span className="mt-2 text-sm text-ink-2">{subtitle}</span>
+                  </div>
+                </motion.div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.55, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"
+              >
+                <Link href={nextHref} className="btn btn-gold btn-shine px-6 py-3 text-base">
+                  {nextLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <button type="button" onClick={onClose} className="btn btn-ghost bg-snow">
+                  留在本關
+                </button>
+              </motion.div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 
