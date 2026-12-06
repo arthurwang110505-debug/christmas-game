@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Lock, RotateCcw, Sparkles, Trophy, Users } from "lucide-react";
-import { ChristmasTree } from "@/components/Decor";
+import { ChristmasTree, ConfettiBurst } from "@/components/Decor";
 import { StageFourView, StageOneView, StageThreeView, StageTwoView } from "@/components/StageViews";
 import { Celebration, StageIcon, StatusChip } from "@/components/ui";
 import { useTeamState } from "@/hooks/useGame";
@@ -86,6 +86,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
 
   const passed = state.stages.filter((s) => s.status === "passed").length;
   const allPassed = passed === STAGES.length;
+  const nextUp = state.stages.find((s) => s.unlocked && s.status !== "passed")?.stage ?? null;
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
@@ -108,17 +109,17 @@ export function TeamHub({ teamId }: { teamId: number }) {
 
       {offline && <OfflineBar onRetry={() => void refresh()} />}
 
-      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-ink/10">
+      <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-ink/10">
         <motion.div
-          className="h-full rounded-full bg-pine"
+          className="candy-stripe h-full rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${(passed / STAGES.length) * 100}%` }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         />
       </div>
-          {allPassed && (
+      {allPassed && (
         <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-pine">
-          <Sparkles className="h-4 w-4" /> 四關全數通過，可到結果頁查看。
+          <Sparkles className="h-4 w-4 text-gold" /> 四關全數通過，可到結果頁查看！
         </p>
       )}
 
@@ -127,6 +128,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
           const stage = state.stages.find((s) => s.stage === meta.number)!;
           const locked = !stage.unlocked;
           const isPassed = stage.status === "passed";
+          const isNext = meta.number === nextUp;
           const label = isPassed
             ? "回顧這一關"
             : stage.status === "retry"
@@ -144,12 +146,33 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 duration: 0.35,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className={`card-cream card-hover flex flex-col p-5 ${locked ? "opacity-60" : ""}`}
+              className={`card-cream card-hover relative flex flex-col p-5 ${locked ? "opacity-60" : ""} ${
+                isNext ? "next-up" : ""
+              }`}
             >
+              {isPassed && (
+                <span
+                  aria-hidden
+                  className="stamp-wobble pointer-events-none absolute -top-3 right-14 rounded-md border-2 border-holly bg-snow px-2 py-0.5 font-display text-sm font-black tracking-widest text-holly shadow-[0_4px_10px_-4px_rgba(31,90,60,0.4)]"
+                >
+                  過關
+                </span>
+              )}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-[0.18em] text-berry">STAGE {meta.code}</span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-paper-2 text-pine">
-                  <StageIcon stage={meta.number} className="h-5 w-5" />
+                <span className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-berry">
+                  STAGE {meta.code}
+                  {isNext && (
+                    <span className="rounded-full bg-gold px-2 py-0.5 text-[11px] tracking-normal text-[#221a08]">
+                      輪到你們！
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                    isNext ? "bg-gold/20 text-[#7a5b16]" : isPassed ? "bg-holly/10 text-holly" : "bg-paper-2 text-pine"
+                  }`}
+                >
+                  <StageIcon stage={meta.number} className={`h-5 w-5 ${isNext ? "animate-bob" : ""}`} />
                 </span>
               </div>
               <h2 className="mt-3.5 font-display text-xl font-bold leading-snug text-ink">{meta.title}</h2>
@@ -171,7 +194,7 @@ export function TeamHub({ teamId }: { teamId: number }) {
                 ) : (
                   <Link
                     href={`/team/${teamId}/stage/${meta.number}`}
-                    className={`btn w-full ${isPassed ? "btn-outline" : "btn-primary"}`}
+                    className={`btn w-full ${isPassed ? "btn-outline" : "btn-primary"} ${isNext ? "btn-shine" : ""}`}
                   >
                     {label}
                     <ArrowRight className="h-4 w-4" />
@@ -289,6 +312,7 @@ export function ResultsView({ teamId }: { teamId: number }) {
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-12">
+      <ConfettiBurst fireKey={allPassed ? "all-passed" : null} waves={3} />
       <div className="mb-6">
         <Link href={`/team/${teamId}`} className="btn btn-outline btn-sm">
           <ArrowLeft className="h-4 w-4" /> 關卡選擇
@@ -304,10 +328,21 @@ export function ResultsView({ teamId }: { teamId: number }) {
               TEAM {String(state.team.number).padStart(2, "0")}
             </p>
             <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">{state.team.name}</h1>
-            <p className="mt-3 inline-flex items-center gap-2 font-display text-xl font-semibold text-pine">
-              {allPassed && <Sparkles className="h-5 w-5 text-gold" />}
-              {allPassed ? "四關全數通過" : `總完成關卡數：${passed} / ${STAGES.length}`}
-            </p>
+            {allPassed ? (
+              <motion.p
+                initial={{ scale: 0.6, rotate: -6, opacity: 0 }}
+                animate={{ scale: 1, rotate: -2, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 420, damping: 14, delay: 0.2 }}
+                className="mt-3 inline-flex items-center gap-2 rounded-xl border-2 border-gold bg-gold/15 px-4 py-2 font-display text-2xl font-black text-pine"
+              >
+                <Sparkles className="h-6 w-6 text-gold" />
+                四關全數通過！
+              </motion.p>
+            ) : (
+              <p className="mt-3 inline-flex items-center gap-2 font-display text-xl font-semibold text-pine">
+                總完成關卡數：{passed} / {STAGES.length}
+              </p>
+            )}
 
             <div className="mt-5 space-y-2.5">
               {state.stages.map((stage) => {

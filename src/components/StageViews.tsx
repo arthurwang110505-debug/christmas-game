@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { FullscreenPhoto, StageMasterPanel } from "@/components/ui";
 import { useCountdown } from "@/hooks/useGame";
-import { apiRequest, formatDuration, friendlyError, playPop, playTimeUp } from "@/lib/client";
+import { apiRequest, buzz, formatDuration, friendlyError, playPop, playTick, playTimeUp } from "@/lib/client";
 import {
   STAGES,
   partLabel,
@@ -128,9 +128,9 @@ export function StageOneView({ teamId, stage, onState }: StageViewProps) {
         {item ? (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.94, rotate: -1.5 }}
+            initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ type: "spring", stiffness: 380, damping: 18 }}
           >
             <FullscreenPhoto src={item.imageUrl} alt={item.label || "動作參考照片"} />
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
@@ -367,8 +367,18 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
   }, [itemId]);
 
   useEffect(() => {
-    if (expired && sound) playTimeUp();
+    if (!expired) return;
+    if (sound) playTimeUp();
+    buzz([200, 80, 200]);
   }, [expired, sound]);
+
+  // 最後 5 秒每秒「滴」一聲，炒熱氣氛
+  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const timerRunning = Boolean(stage.timer?.running);
+  useEffect(() => {
+    if (!sound || !timerRunning || secondsLeft < 1 || secondsLeft > 5) return;
+    playTick(secondsLeft === 1);
+  }, [secondsLeft, sound, timerRunning]);
 
   useEffect(() => {
     if (!revealing) return;
@@ -478,7 +488,7 @@ export function StageTwoView({ teamId, stage, onState, offsetRef }: StageViewPro
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
                   <div
-                    className="h-full rounded-full bg-berry transition-[width] duration-200"
+                    className={`h-full rounded-full transition-[width] duration-200 ${urgent ? "candy-stripe" : "bg-berry"}`}
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -644,9 +654,9 @@ export function StageThreeView({ teamId, stage, onState }: StageViewProps) {
         {item ? (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.94, rotate: 1.5 }}
+            initial={{ opacity: 0, scale: 0.8, rotate: 4 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ type: "spring", stiffness: 380, damping: 18 }}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">
@@ -751,9 +761,9 @@ export function StageFourView({ teamId, stage, onState }: StageViewProps) {
         {item ? (
           <motion.div
             key={item.id}
-            initial={{ opacity: 0, scale: 0.94, rotate: -1.5 }}
+            initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ type: "spring", stiffness: 380, damping: 18 }}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-cream">

@@ -145,7 +145,7 @@ export function playPop() {
   }
 }
 
-/** 過關的勝利音階：C-E-G-C 上行琶音，短而輕 */
+/** 過關的勝利音樂：上行琶音 → 大三和弦 → 一串鈴鐺聲，大約一秒半 */
 export function playWinJingle() {
   try {
     const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -153,24 +153,74 @@ export function playWinJingle() {
     if (ctx.state === "suspended") {
       void ctx.resume().catch(() => {});
     }
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, index) => {
+    const master = ctx.createGain();
+    master.gain.value = 0.9;
+    master.connect(ctx.destination);
+
+    const note = (freq: number, start: number, length: number, peak: number, type: OscillatorType = "triangle") => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = ctx.currentTime + index * 0.11;
-      osc.type = "sine";
+      osc.type = type;
       osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + (index === notes.length - 1 ? 0.5 : 0.2));
+      gain.gain.exponentialRampToValueAtTime(peak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(master);
       osc.start(start);
-      osc.stop(start + (index === notes.length - 1 ? 0.55 : 0.25));
-    });
-    setTimeout(() => void ctx.close(), 1600);
+      osc.stop(start + length + 0.05);
+    };
+
+    const t = ctx.currentTime;
+    // 上行琶音（G4 C5 E5 G5），一音比一音快
+    [392, 523.25, 659.25, 783.99].forEach((freq, i) => note(freq, t + i * 0.09, 0.18, 0.15));
+    // 收尾和弦 C 大三和弦 + 高八度
+    const chordAt = t + 0.4;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq) => note(freq, chordAt, 0.85, 0.08, "sine"));
+    note(261.63, chordAt, 0.7, 0.1, "triangle");
+    // 鈴鐺：高音短促、隨機一點點，像雪橇鈴
+    for (let i = 0; i < 7; i++) {
+      const at = chordAt + 0.05 + i * 0.075;
+      note(2093 + (i % 3) * 330, at, 0.12, 0.035, "sine");
+    }
+    setTimeout(() => void ctx.close(), 2200);
   } catch {
     // 瀏覽器封鎖自動播放時靜靜跳過（視覺慶祝不受影響）
+  }
+}
+
+/** 倒數最後幾秒的「滴答」聲；最後一秒音高拉高 */
+export function playTick(final = false) {
+  try {
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AudioCtx();
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime;
+    osc.type = "square";
+    osc.frequency.value = final ? 1320 : 990;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.06, start + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.06);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.08);
+    setTimeout(() => void ctx.close(), 300);
+  } catch {
+    // 忽略
+  }
+}
+
+/** 手機震動（不支援的裝置，例如 iPhone Safari，會直接略過） */
+export function buzz(pattern: number | number[]) {
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // 忽略
   }
 }
 
