@@ -26,7 +26,7 @@ export async function apiRequest<T>(
  * 把底層連線類錯誤轉成玩家看得懂的話；其他訊息（多半是我們自己的中文驗證訊息）原樣保留。
  * 技術細節不該出現在學生眼前，玩家端顯示錯誤前先過這一層。
  */
-const WAKE_HINTS = ["DATABASE_URL", "ECONNREFUSED"];
+const WAKE_HINTS = ["ECONNREFUSED"];
 const CONNECTION_HINTS = [
   "ETIMEDOUT",
   "ECONNRESET",
@@ -39,6 +39,12 @@ const CONNECTION_HINTS = [
 
 export function friendlyError(err: unknown): string {
   const message = err instanceof Error ? err.message : String(err);
+  if (message.includes("資料庫連線尚未設定")) {
+    return "系統還沒設定好，請呼叫關主處理。";
+  }
+  if (message.includes("資料庫連線失敗")) {
+    return "連線有點問題，請再試一次；如果一直失敗，請呼叫關主。";
+  }
   if (WAKE_HINTS.some((hint) => message.includes(hint))) {
     return "系統還在喚醒，請等幾秒再試一次；如果一直失敗，請呼叫關主。";
   }
